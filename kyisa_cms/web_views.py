@@ -355,6 +355,38 @@ def sitemap_xml(request):
 #   PUBLIC WEBSITE VIEWS (No login required)
 # ══════════════════════════════════════════════════════════════════════════════
 
+# Road to Lamu (12th Edition) photo gallery. Photos from Wikimedia Commons;
+# CC BY-SA licences require the author credit shown under the gallery.
+LAMU_GALLERY = [
+    {"file": "img/lamu/lamu-dhows-channel.jpg", "caption": "Dhows sailing the Lamu channel", "focus": "center", "author": "Bingar1234", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Dhow,_Lamu_2.jpg"},
+    {"file": "img/lamu/lamu-seafront.jpg", "caption": "Donkeys on the Lamu seafront", "focus": "center", "author": "Zein Mohd2022", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_Seafront.jpg"},
+    {"file": "img/lamu/lamu-old-town-street.jpg", "caption": "The narrow streets of Lamu Old Town", "focus": "center", "author": "Mzein04", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_old_town_street.jpg"},
+    {"file": "img/lamu/lamu-makuti-houses.jpg", "caption": "Makuti-roofed houses on the seafront", "focus": "center 30%", "author": "Ndela2022", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Traditional_Buildings_at_Lamu_Seafront.jpg"},
+    {"file": "img/lamu/lamu-dhows-sailing.jpg", "caption": "Dhows under sail off Lamu", "focus": "center", "author": "Thukuk", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_dhow_Sailing.jpg"},
+    {"file": "img/lamu/mpeketoni-town.jpg", "caption": "Mpeketoni town, host of the 12th Edition", "focus": "center 60%", "author": "Ali Ahmed", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mpeketoni_Road.jpg"},
+    {"file": "img/lamu/shela-beach.jpg", "caption": "Shela beach", "focus": "center 25%", "author": "Bingar1234", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Shela_beach_1.jpg"},
+]
+
+
+# KYISA editions: hosts and overall champions (newest first). DRAFT.
+# None = not yet confirmed; the page shows "To be confirmed". Verify against
+# official KYISA/NEC records before publishing. "note" shows under the champion.
+KYISA_EDITIONS = [
+    {"edition": 12, "year": 2027, "host": "Lamu County", "venue": "Mpeketoni", "champion": None, "note": "16th to 25th April 2027", "upcoming": True},
+    {"edition": 11, "year": 2026, "host": "Laikipia County", "venue": None, "champion": "Makueni County", "note": None},
+    {"edition": 10, "year": 2025, "host": "Homa Bay County", "venue": None, "champion": "Homa Bay and Makueni", "note": "Joint champions"},
+    {"edition": 9,  "year": 2024, "host": None, "venue": None, "champion": None, "note": None},
+    {"edition": 8,  "year": 2023, "host": "Tharaka Nithi County", "venue": None, "champion": None, "note": None},
+    {"edition": 7,  "year": 2022, "host": "Kajiado County", "venue": "Ongata Rongai", "champion": None, "note": None},
+    {"edition": 6,  "year": 2019, "host": "Busia County", "venue": None, "champion": None, "note": None},
+    {"edition": 5,  "year": None, "host": "Nandi County", "venue": "Kaspabet Showground", "champion": None, "note": None},
+    {"edition": 4,  "year": None, "host": None, "venue": None, "champion": None, "note": None},
+    {"edition": 3,  "year": None, "host": None, "venue": None, "champion": None, "note": None},
+    {"edition": 2,  "year": None, "host": "Kwale County", "venue": None, "champion": None, "note": None},
+    {"edition": 1,  "year": None, "host": None, "venue": None, "champion": None, "note": None},
+]
+
+
 def home_view(request):
     """Public homepage with hero, upcoming fixtures, live matches, recent results, stats."""
     now = timezone.now()
@@ -431,9 +463,6 @@ def home_view(request):
         status='published'
     ).select_related('category', 'author').order_by('-published_at')[:6]
 
-    featured_articles = NewsArticle.objects.filter(
-        status='published', is_featured=True
-    ).select_related('category', 'author').order_by('-published_at')[:3]
 
     latest_albums = GalleryAlbum.objects.filter(
         is_published=True
@@ -485,7 +514,8 @@ def home_view(request):
         'recent_results': recent_results,
         'recent_finals': recent_finals,
         'latest_articles': latest_articles,
-        'featured_articles': featured_articles,
+        'lamu_gallery': LAMU_GALLERY,
+        'kyisa_editions': KYISA_EDITIONS,
         'latest_albums': latest_albums,
         'latest_videos': latest_videos,
         'standings_data': standings_data,
