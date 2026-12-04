@@ -360,7 +360,6 @@ def sitemap_xml(request):
 LAMU_GALLERY = [
     {"file": "img/lamu/lamu-dhows-channel.jpg", "caption": "Dhows sailing the Lamu channel", "focus": "center", "author": "Bingar1234", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Dhow,_Lamu_2.jpg"},
     {"file": "img/lamu/lamu-seafront.jpg", "caption": "Donkeys on the Lamu seafront", "focus": "center", "author": "Zein Mohd2022", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_Seafront.jpg"},
-    {"file": "img/lamu/lamu-old-town-street.jpg", "caption": "The narrow streets of Lamu Old Town", "focus": "center", "author": "Mzein04", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_old_town_street.jpg"},
     {"file": "img/lamu/lamu-makuti-houses.jpg", "caption": "Makuti-roofed houses on the seafront", "focus": "center 30%", "author": "Ndela2022", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Traditional_Buildings_at_Lamu_Seafront.jpg"},
     {"file": "img/lamu/lamu-dhows-sailing.jpg", "caption": "Dhows under sail off Lamu", "focus": "center", "author": "Thukuk", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_dhow_Sailing.jpg"},
     {"file": "img/lamu/mpeketoni-town.jpg", "caption": "Mpeketoni town, host of the 12th Edition", "focus": "center 60%", "author": "Ali Ahmed", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mpeketoni_Road.jpg"},
