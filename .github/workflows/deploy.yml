@@ -1,97 +1,112 @@
-name: Deploy KYISA CMS
+name: CI/CD
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  test:
+    name: Test
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kyisa
+          POSTGRES_USER: kyisa
+          POSTGRES_PASSWORD: kyisa
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kyisa"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      SECRET_KEY: ci-only-not-a-real-secret-0123456789abcdef0123456789abcdef
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost
+      DATABASE_URL: postgres://kyisa:kyisa@localhost:5432/kyisa
+      REDIS_URL: redis://localhost:6379/0
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Upload code to server
-        uses: appleboy/scp-action@v0.1.7
+      - uses: actions/setup-python@v5
         with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          source: "accounts,admin_dashboard,appeals,competitions,kyisa_cms,matches,news_media,referees,teams,templates,static,Dockerfile,manage.py,Procfile,requirements.txt"
-          target: /opt/kyisa/
-          overwrite: true
+          python-version: "3.12"
+          cache: pip
 
-      - name: Build and deploy
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          command_timeout: 10m
-          script: |
-            cd /opt/kyisa
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
-            echo "=== Building Docker image ==="
-            docker build -t kyisa-cms-new .
+      - name: Django system checks (production settings)
+        run: python manage.py check --deploy --fail-level ERROR
 
-            echo "=== Stopping old container ==="
-            docker stop kyisa-cms || true
-            docker rm kyisa-cms || true
+      - name: Model changes without migrations (report only)
+        continue-on-error: true
+        run: python manage.py makemigrations --check --dry-run
 
-            echo "=== Stopping old Postgres container ==="
-            docker stop kyisa-db || true
-            docker rm kyisa-db || true
+      - name: Run tests
+        run: python manage.py test --noinput
 
-            echo "=== Starting Postgres ==="
-            docker run -d \
-              --name kyisa-db \
-              --restart unless-stopped \
-              --network kyisa-net \
-              -v /opt/kyisa/pgdata:/var/lib/postgresql/data \
-              -e POSTGRES_DB=kyisa_db \
-              -e POSTGRES_USER=kyisa_user \
-              -e POSTGRES_PASSWORD=$(grep DB_PASSWORD /opt/kyisa/.env | cut -d '=' -f2) \
-              postgres:16-alpine
+      - name: Docker image builds
+        run: docker build -t kyisa-web:ci .
 
-            echo "=== Waiting for Postgres to be ready ==="
-            sleep 8
+  deploy:
+    name: Deploy to EC2
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://kyisa.org
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
 
-            echo "=== Running migrations & collectstatic ==="
-            docker run --rm \
-              --network kyisa-net \
-              --env-file .env \
-              -v /opt/kyisa/media:/app/media \
-              -v /opt/kyisa/staticfiles:/app/staticfiles \
-              kyisa-cms-new sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput"
+      - name: Package release
+        run: git archive --format=tar.gz -o "kyisa-${GITHUB_SHA}.tar.gz" HEAD
 
-            echo "=== Starting app container ==="
-            docker run -d \
-              --name kyisa-cms \
-              --restart unless-stopped \
-              --network kyisa-net \
-              --env-file .env \
-              -p 8080:8080 \
-              -v /opt/kyisa/media:/app/media \
-              -v /opt/kyisa/staticfiles:/app/staticfiles \
-              kyisa-cms-new
+      - name: Configure SSH
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-            sleep 5
+      - name: Upload release
+        env:
+          TARGET: ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}
+        run: scp -o StrictHostKeyChecking=yes "kyisa-${GITHUB_SHA}.tar.gz" "$TARGET:/tmp/"
 
-            echo "=== Tagging image ==="
-            docker tag kyisa-cms-new kyisa-cms
-            docker image prune -f
+      - name: Build, start, health-check (auto rollback on failure)
+        env:
+          TARGET: ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}
+        run: ssh -o StrictHostKeyChecking=yes "$TARGET" 'bash -s' -- "$GITHUB_SHA" < deploy/deploy.sh
 
-            echo "=== Ensuring Nginx upload limit ==="
-            sudo grep -q 'client_max_body_size' /etc/nginx/sites-available/kyisa \
-              && sudo sed -i 's/client_max_body_size.*/client_max_body_size 500M;/' /etc/nginx/sites-available/kyisa \
-              || sudo sed -i '/server_name/a\    client_max_body_size 500M;' /etc/nginx/sites-available/kyisa
-            sudo nginx -t && sudo systemctl reload nginx
+      - name: Public HTTPS check
+        run: |
+          for i in $(seq 1 12); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://kyisa.org/healthz/ || true)
+            echo "attempt $i: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "::warning::https://kyisa.org/healthz/ did not return 200 (DNS may still point elsewhere)"
 
-            echo "=== Verifying ==="
-            STATUS=$(curl -sk -o /dev/null -w "%{http_code}" http://localhost:8080/healthz/)
-            echo "Health check: $STATUS"
-            if [ "$STATUS" != "200" ]; then
-              echo "DEPLOY FAILED — health check returned $STATUS"
-              exit 1
-            fi
-            echo "=== Deploy complete ==="
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
