@@ -11,3 +11,10 @@ node_modules
 media/
 staticfiles/
 *.log
+.github
+.tmp
+frontend
+*.pptx
+*.lnk
+.env.*
+!deploy/env.production.example

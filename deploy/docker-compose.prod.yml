@@ -1,0 +1,83 @@
+# KYISA CMS production stack on a single EC2 instance.
+#   caddy  -> automatic HTTPS (Let's Encrypt), reverse proxy
+#   web    -> Django + Gunicorn
+#   db     -> PostgreSQL 16 (data on the instance's EBS volume)
+#   redis  -> cache / rate limiting (memory only)
+#
+# Used via deploy/deploy.sh:
+#   docker compose -p kyisa -f deploy/docker-compose.prod.yml --env-file /opt/kyisa/.env ...
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    container_name: kyisa-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN must be set in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL must be set in .env}
+    volumes:
+      - ${KYISA_HOME:-/opt/kyisa}/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_started
+    mem_limit: 128m
+
+  web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: kyisa-web:${KYISA_IMAGE_TAG:-latest}
+    container_name: kyisa-web
+    restart: unless-stopped
+    env_file:
+      - ${KYISA_HOME:-/opt/kyisa}/.env
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      # Sends the real domain as Host so ALLOWED_HOSTS accepts it.
+      test: ["CMD", "python", "-c", "import os,urllib.request as u;u.urlopen(u.Request('http://127.0.0.1:8080/healthz/',headers={'Host':os.environ['DOMAIN'],'X-Forwarded-Proto':'https'}),timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  db:
+    image: postgres:16-alpine
+    container_name: kyisa-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-kyisa}
+      POSTGRES_USER: ${DB_USER:-kyisa}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 384m
+
+  redis:
+    image: redis:7-alpine
+    container_name: kyisa-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 96m
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:

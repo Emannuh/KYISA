@@ -22,3 +22,16 @@ frontend/**         linguist-detectable=false
 *.pptx              linguist-detectable=false
 *.lnk               linguist-detectable=false
 Procfile            linguist-detectable=false
+
+# ── Deployment ───────────────────────────────────────────────────────────────
+# Scripts run on Linux: always LF line endings
+*.sh                text eol=lf
+deploy/Caddyfile    text eol=lf
+Dockerfile          text eol=lf
+
+# Not needed on the server (excluded from the CI release tarball)
+.tmp/**             export-ignore
+staticfiles/**      export-ignore
+frontend/**         export-ignore
+*.pptx              export-ignore
+*.lnk               export-ignore

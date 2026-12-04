@@ -1,20 +1,25 @@
+# KYISA CMS production image (works on both x86_64 and ARM/Graviton).
+# psycopg[binary] ships prebuilt wheels, so no compiler is needed.
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
-# System dependencies for psycopg and Pillow
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq-dev gcc libffi-dev libjpeg-dev zlib1g-dev && \
-    rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install -r requirements.txt
 
 COPY . .
 
-EXPOSE 8080
+# Run as an unprivileged user
+RUN useradd --system --uid 10001 --home /app kyisa \
+ && mkdir -p /app/staticfiles /app/media \
+ && chown -R kyisa:kyisa /app/staticfiles /app/media \
+ && chmod +x /app/deploy/entrypoint.sh
+USER kyisa
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn kyisa_cms.wsgi --bind 0.0.0.0:${PORT:-8080} --workers 2 --timeout 120"]
+EXPOSE 8080
+ENTRYPOINT ["/app/deploy/entrypoint.sh"]
