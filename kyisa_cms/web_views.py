@@ -967,7 +967,9 @@ def contact_view(request):
 # ── AUTH VIEWS ────────────────────────────────────────────────────────────────
 
 from django_ratelimit.decorators import ratelimit as _ratelimit
+from django.views.decorators.debug import sensitive_post_parameters
 
+@sensitive_post_parameters('password')
 @_ratelimit(key="ip", rate="10/5m", method="POST", block=True)
 def web_login_view(request):
     """Login page — redirects to dashboard if already authenticated."""
@@ -1004,6 +1006,7 @@ def web_login_view(request):
     return render(request, 'accounts/login.html')
 
 
+@sensitive_post_parameters('new_password', 'confirm_password')
 @login_required(login_url='web_login')
 def force_change_password_view(request):
     """Force users with one-time passwords to set a new password."""
@@ -1508,6 +1511,7 @@ def profile_view(request):
     return render(request, 'accounts/profile.html')
 
 
+@sensitive_post_parameters('old_password', 'new_password', 'confirm_password')
 @login_required(login_url='web_login')
 def change_password_view(request):
     """Handle password change."""
