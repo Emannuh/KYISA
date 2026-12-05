@@ -333,3 +333,23 @@
         }
     }, 1000);
 })();
+
+/* Scroll reveals for every page: .reveal / .anim-up / .anim-zoom start hidden in style.css
+   and become visible once on screen. Pages used to carry their own copy of this; any page
+   without one left its content invisible. Content is shown at once when the browser
+   lacks IntersectionObserver or the visitor prefers reduced motion. */
+(function () {
+    var els = document.querySelectorAll('.reveal, .anim-up, .anim-zoom');
+    if (!els.length) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) {
+        els.forEach(function (el) { el.classList.add('in-view'); });
+        return;
+    }
+    var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (el) { obs.observe(el); });
+})();
