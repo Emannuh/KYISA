@@ -18,3 +18,4 @@ frontend
 *.lnk
 .env.*
 !deploy/env.production.example
+.aws-provision

@@ -33,6 +33,22 @@ That takes one stop/start, with no code changes.
 
 ---
 
+## Fast path: one script (replaces steps 1, 2 and the key parts of 5)
+
+```bash
+aws login                                   # as an IAM/SSO admin, never the root user
+BUDGET_EMAIL=<alerts address> bash deploy/provision-aws.sh
+```
+
+It creates the budget alert, key pairs, security group, the t4g.micro instance (bootstrapped
+automatically on first boot), the Elastic IP and the daily snapshot policy, then prints the four
+GitHub secrets. Keys are written to `.aws-provision/` (git-ignored). Continue at step 3.
+
+**Free plan notes.** t4g.micro is Free Tier eligible, but usage still draws down the credits (~$14/month,
+so the $100 sign-up credit covers about 6 months). The script uses *standard* CPU credits so a busy
+instance slows down instead of running up surplus charges. A Free plan account closes when the
+credits or the 6 months run out: **upgrade to the Paid plan before then** or the site goes down.
+
 ## 1. AWS setup (console, one time)
 
 1. **Budget alert first.** Billing → Budgets → Create budget → Monthly cost budget, **$20**, email alert at 80%.
