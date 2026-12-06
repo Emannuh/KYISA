@@ -36,7 +36,7 @@
     <div class="container">
         <div class="grid-2">
             <!-- Details -->
-            <div class="card">
+            <div class="card card--fit">
                 <div class="card-header"><h3>Competition Details</h3></div>
                 <div class="card-body">
                     <table>
@@ -49,7 +49,7 @@
                                 {% elif competition.status == 'completed' %}
                                     <span class="badge badge-gray">Completed</span>
                                 {% else %}
-                                    <span class="badge badge-warning">{{ competition.status|title }}</span>
+                                    <span class="badge badge-warning">{{ competition.get_status_display }}</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -105,28 +105,31 @@
         <div class="grid-3">
             {% for fixture in fixtures %}
             <div class="match-card">
-                <div class="match-card-header">
-                    <span>{{ fixture.get_status_display|default:fixture.status|title }}</span>
-                    <span>{{ fixture.match_date|date:"d M Y" }}</span>
+                <div class="match-card__comp match-card__status">
+                    <span>{% if fixture.is_knockout %}{{ fixture.get_knockout_round_display|default:"Knockout" }}{% elif fixture.pool %}{{ fixture.pool.name }}{% else %}Fixture{% endif %}</span>
+                    <span>{{ fixture.get_status_display }}</span>
                 </div>
-                <div class="match-card-body">
-                    <div class="match-team">
-                        <div class="badge-icon">🛡️</div>
-                        <h4>{{ fixture.home_team.name }}</h4>
+                <div class="match-card__body">
+                    <div class="match-card__team">
+                        <div class="team-badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                        <span>{{ fixture.home_team.name }}</span>
                     </div>
-                    {% if fixture.status == 'completed' %}
-                    <div class="match-score">{{ fixture.home_score|default:"0" }} - {{ fixture.away_score|default:"0" }}</div>
-                    {% else %}
-                    <div class="match-vs">VS</div>
-                    {% endif %}
-                    <div class="match-team">
-                        <div class="badge-icon">🛡️</div>
-                        <h4>{{ fixture.away_team.name }}</h4>
+                    <div class="match-card__vs">
+                        {% if fixture.status == 'completed' %}
+                        <strong>{{ fixture.home_score|default:"0" }} - {{ fixture.away_score|default:"0" }}</strong>
+                        {% else %}
+                        <strong>VS</strong>
+                        {% endif %}
+                        <small>{{ fixture.match_date|date:"D d M" }}</small>
+                    </div>
+                    <div class="match-card__team">
+                        <div class="team-badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                        <span>{{ fixture.away_team.name }}</span>
                     </div>
                 </div>
-                <div class="match-card-footer">
-                    <span>📍 {{ fixture.venue.name|default:"TBD" }}</span>
-                    <span>🕐 {{ fixture.match_date|date:"H:i" }}</span>
+                <div class="match-card__foot">
+                    <span><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ fixture.venue.name|default:"Venue TBD" }}</span>
+                    <span><i class="bi bi-clock" aria-hidden="true"></i> {{ fixture.kickoff_time|time:"H:i" }}</span>
                 </div>
             </div>
             {% endfor %}

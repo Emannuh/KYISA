@@ -123,13 +123,15 @@ The final "Public HTTPS check" only passes once DNS points at the server (step 8
 
 ```bash
 # On your PC: dump the Railway database (Railway → Postgres → Connect → public URL)
-pg_dump "<RAILWAY_DATABASE_PUBLIC_URL>" -Fc --no-owner --no-acl -f kyisa-railway.dump
-scp -i your-admin-key.pem kyisa-railway.dump ubuntu@<ELASTIC_IP>:/tmp/
+# Plain SQL, not -Fc: a custom-format dump from a newer local pg_dump (e.g. 18)
+# cannot be read by the server's pg_restore 16; plain SQL loads with psql 16.
+pg_dump "<RAILWAY_DATABASE_PUBLIC_URL>" --clean --if-exists --no-owner --no-acl -f kyisa-railway.sql
+scp -i your-admin-key.pem kyisa-railway.sql ubuntu@<ELASTIC_IP>:/tmp/
 
-# On the server
+# On the server ("transaction_timeout" errors from a v17+ dump are harmless)
 sudo docker stop kyisa-web
-sudo docker exec -i kyisa-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < /tmp/kyisa-railway.dump
-sudo docker start kyisa-web && rm /tmp/kyisa-railway.dump
+sudo docker exec -i kyisa-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < /tmp/kyisa-railway.sql
+sudo docker start kyisa-web && shred -u /tmp/kyisa-railway.sql
 ```
 
 Media files are already in Cloudinary, so nothing else needs copying as long as Railway used the same Cloudinary account.

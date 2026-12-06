@@ -726,7 +726,7 @@ def public_competition_detail_view(request, pk):
     competition = get_object_or_404(Competition, pk=pk)
     teams = Team.objects.filter(competition=competition)
     fixtures = Fixture.objects.filter(competition=competition).select_related(
-        'home_team', 'away_team', 'venue'
+        'home_team', 'away_team', 'venue', 'pool'
     ).order_by('match_date')
     return render(request, 'public/competition_detail.html', {
         'active_page': 'competitions',
