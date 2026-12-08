@@ -914,12 +914,24 @@
         var L = window.L;
         var map = L.map(box, { scrollWheelZoom: false, zoomControl: false, attributionControl: true });
         L.control.zoom({ position: 'bottomright' }).addTo(map);
-        // OpenStreetMap standard tiles: free, no API key; attribution required by the OSM tile policy
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19, className: 'lm-tiles',
+        // OpenStreetMap standard tiles: free, no API key. The OSM tile policy requires
+        // attribution and a Referer; the site-wide policy is same-origin, so tiles alone
+        // send the origin (domain only, never paths) via referrerPolicy.
+        var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, className: 'lm-tiles', referrerPolicy: 'strict-origin-when-cross-origin',
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
         }).addTo(map);
-        box.querySelector('.rtl-map__loading').remove();
+        var loading = box.querySelector('.rtl-map__loading');
+        loading.style.display = 'none';
+        // Fallback: if tiles fail repeatedly, hide them and show a clean message
+        var tileErrors = 0;
+        tiles.on('tileerror', function(){
+            if (++tileErrors !== 4) return;
+            map.removeLayer(tiles);
+            loading.style.display = '';
+            loading.classList.add('is-error');
+            loading.innerHTML = '<span><i class="bi bi-map"></i> Map background unavailable right now.<br><a href="https://www.openstreetmap.org/?mlat=-2.3833&amp;mlon=40.7000#map=11/-2.3833/40.7000" target="_blank" rel="noopener">Open Lamu County on OpenStreetMap</a></span>';
+        });
 
         // Indicative travel links (not exact roads)
         L.polyline([PLACES.witu.ll, PLACES.mpeketoni.ll, PLACES.mokowe.ll], { color: '#F9A825', weight: 3, dashArray: '8 8', opacity: .9 }).addTo(map);
