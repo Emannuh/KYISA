@@ -1,6 +1,9 @@
 """
 KYISA Accounts — Views & Permissions
 """
+import re
+
+from django.core.exceptions import ImproperlyConfigured
 from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -28,6 +31,19 @@ class LoginRateThrottle(AnonRateThrottle):
     """10 login attempts per 5 minutes per IP for the API login endpoint."""
     scope = "login"
     THROTTLE_RATES = {"login": "10/5min"}
+
+    def parse_rate(self, rate):
+        # DRF only understands "N/s|m|h|d"; it crashed with KeyError on "5min".
+        # Accept an optional multiplier: "10/5min" = 10 requests per 300 s.
+        if rate is None:
+            return (None, None)
+        num, period = rate.split("/")
+        match = re.fullmatch(r"(\d*)\s*([smhd])\w*", period.strip())
+        if not match:
+            raise ImproperlyConfigured(f"Invalid throttle rate: {rate!r}")
+        multiplier = int(match.group(1) or 1)
+        seconds = {"s": 1, "m": 60, "h": 3600, "d": 86400}[match.group(2)]
+        return int(num), multiplier * seconds
 
 
 class LoginView(TokenObtainPairView):

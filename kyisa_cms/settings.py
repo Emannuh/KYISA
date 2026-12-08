@@ -334,6 +334,28 @@ else:
 
 # ── CACHE ──────────────────────────────────────────────────────────────────────
 REDIS_URL = env("REDIS_URL", default="")
+
+
+def _redis_reachable(url, timeout=0.5):
+    """Quick TCP check so local dev doesn't 500 on every request when Redis isn't running."""
+    import socket
+    from urllib.parse import urlparse
+    parsed = urlparse(url)
+    try:
+        with socket.create_connection((parsed.hostname or "127.0.0.1", parsed.port or 6379), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+if REDIS_URL and DEBUG and not _redis_reachable(REDIS_URL):
+    # Dev only: REDIS_URL can linger in a terminal (VS Code injects .env into new
+    # terminals). Fall back to the no-Redis dev cache below instead of crashing.
+    # Production (DEBUG=False) never takes this path, so a Redis outage there fails loudly.
+    import warnings
+    warnings.warn("REDIS_URL is set but Redis is not reachable; using DummyCache for local dev.")
+    REDIS_URL = ""
+
 if REDIS_URL:
     CACHES = {
         "default": {

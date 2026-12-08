@@ -61,11 +61,16 @@ class IsAdminOrCompetitionManager(BasePermission):
 
 
 class IsAnyCoordinatorOrAdmin(BasePermission):
-    """Any sport coordinator or admin."""
+    """Any coordinator (discipline or sport-specific) or admin.
+
+    The discipline 'coordinator' role is still assigned in the admin dashboard and accepted
+    by the web portal's role_required('coordinator'), so the API must accept it too.
+    """
     def has_permission(self, request, view):
         return bool(
             request.user and request.user.is_authenticated and
             (request.user.is_staff or request.user.role in [
+                UserRole.COORDINATOR,
                 UserRole.SOCCER_COORDINATOR,
                 UserRole.HANDBALL_COORDINATOR,
                 UserRole.BASKETBALL_COORDINATOR,

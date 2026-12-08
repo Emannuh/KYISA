@@ -2355,3 +2355,23 @@
 :where(.pg-public-videos-list) .vid-empty i { font-size: 3rem; color: #ccc; margin-bottom: 1rem; display: block; }
 :where(.pg-public-videos-list) .vid-empty h3 { font-size: 1.2rem; color: #555; margin-bottom: .5rem; }
 :where(.pg-public-videos-list) .vid-empty p { color: #999; font-size: .9rem; }
+
+/* Legacy section classes still used by competition detail, standings and
+   statistics: give them the same spacing and headings as .sec / .sec-head. */
+.section { padding: 3.5rem 0; }
+.section-alt { padding: 3.5rem 0; background: #f5f7f5; }
+.section-header { text-align: center; margin-bottom: 2rem; }
+.section-header h2 {
+    font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800;
+    color: #1a1a1a; line-height: 1.15; letter-spacing: -.3px;
+}
+.section-header .line {
+    width: 45px; height: 3px; margin: .8rem auto 0; border-radius: 2px;
+    background: linear-gradient(90deg, #1B5E20, #4CAF50);
+}
+.card--fit { align-self: start; }
+.match-card__status {
+    display: flex; justify-content: space-between; align-items: center;
+}
+.match-card__foot { justify-content: space-between; }
+.match-card__foot > span { display: inline-flex; align-items: center; gap: .35rem; }

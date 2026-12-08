@@ -50,3 +50,14 @@ staticfiles/
 .do/
 DIGITALOCEAN_DEPLOY.md
 *.bak
+
+# AWS provisioning outputs (keys)
+.aws-provision/
+kyisa_deploy*
+.env.production
+db.sqlite3.bak-*
+
+# Leftover old React build (no source; not used by the Django app)
+frontend/
+# collectstatic output (built during deploy)
+staticfiles/

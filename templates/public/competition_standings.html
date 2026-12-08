@@ -32,7 +32,7 @@
         <p class="page-hero__sub reveal">
             <i class="bi bi-people"></i> {{ competition.get_age_group_display }}
             &bull; <i class="bi bi-diagram-3"></i> {{ competition.get_format_type_display }}
-            &bull; <i class="bi bi-calendar-event"></i> {{ competition.start_date|date:"M d" }} {{ competition.end_date|date:"M d, Y" }}
+            &bull; <i class="bi bi-calendar-event"></i> {{ competition.start_date|date:"M d" }}{% if competition.end_date %} – {{ competition.end_date|date:"M d, Y" }}{% endif %}
         </p>
         <div class="page-hero__breadcrumb reveal">
             <a href="{% url 'home' %}">Home</a>

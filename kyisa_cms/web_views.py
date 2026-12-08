@@ -360,7 +360,6 @@ def sitemap_xml(request):
 LAMU_GALLERY = [
     {"file": "img/lamu/lamu-dhows-channel.jpg", "caption": "Dhows sailing the Lamu channel", "focus": "center", "author": "Bingar1234", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Dhow,_Lamu_2.jpg"},
     {"file": "img/lamu/lamu-seafront.jpg", "caption": "Donkeys on the Lamu seafront", "focus": "center", "author": "Zein Mohd2022", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_Seafront.jpg"},
-    {"file": "img/lamu/lamu-old-town-street.jpg", "caption": "The narrow streets of Lamu Old Town", "focus": "center", "author": "Mzein04", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_old_town_street.jpg"},
     {"file": "img/lamu/lamu-makuti-houses.jpg", "caption": "Makuti-roofed houses on the seafront", "focus": "center 30%", "author": "Ndela2022", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Traditional_Buildings_at_Lamu_Seafront.jpg"},
     {"file": "img/lamu/lamu-dhows-sailing.jpg", "caption": "Dhows under sail off Lamu", "focus": "center", "author": "Thukuk", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Lamu_dhow_Sailing.jpg"},
     {"file": "img/lamu/mpeketoni-town.jpg", "caption": "Mpeketoni town, host of the 12th Edition", "focus": "center 60%", "author": "Ali Ahmed", "license": "CC BY-SA 4.0", "source": "https://commons.wikimedia.org/wiki/File:Mpeketoni_Road.jpg"},
@@ -727,7 +726,7 @@ def public_competition_detail_view(request, pk):
     competition = get_object_or_404(Competition, pk=pk)
     teams = Team.objects.filter(competition=competition)
     fixtures = Fixture.objects.filter(competition=competition).select_related(
-        'home_team', 'away_team', 'venue'
+        'home_team', 'away_team', 'venue', 'pool'
     ).order_by('match_date')
     return render(request, 'public/competition_detail.html', {
         'active_page': 'competitions',
@@ -968,7 +967,9 @@ def contact_view(request):
 # ── AUTH VIEWS ────────────────────────────────────────────────────────────────
 
 from django_ratelimit.decorators import ratelimit as _ratelimit
+from django.views.decorators.debug import sensitive_post_parameters
 
+@sensitive_post_parameters('password')
 @_ratelimit(key="ip", rate="10/5m", method="POST", block=True)
 def web_login_view(request):
     """Login page — redirects to dashboard if already authenticated."""
@@ -1005,6 +1006,7 @@ def web_login_view(request):
     return render(request, 'accounts/login.html')
 
 
+@sensitive_post_parameters('new_password', 'confirm_password')
 @login_required(login_url='web_login')
 def force_change_password_view(request):
     """Force users with one-time passwords to set a new password."""
@@ -1509,6 +1511,7 @@ def profile_view(request):
     return render(request, 'accounts/profile.html')
 
 
+@sensitive_post_parameters('old_password', 'new_password', 'confirm_password')
 @login_required(login_url='web_login')
 def change_password_view(request):
     """Handle password change."""

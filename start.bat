@@ -5,10 +5,13 @@ echo ============================================
 echo.
 
 :: Activate Python venv
-if exist .venv\Scripts\activate.bat (
-    call .venv\Scripts\activate
-) else if exist venv\Scripts\activate.bat (
+if exist venv\Scripts\activate.bat (
     call venv\Scripts\activate
+) else (
+    echo venv not found. Create it with:
+    echo   python -m venv venv
+    echo   venv\Scripts\pip install -r requirements.txt
+    exit /b 1
 )
 
 :: Start Django dev server

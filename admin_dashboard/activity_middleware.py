@@ -184,7 +184,6 @@ class ActivityLoggingMiddleware(MiddlewareMixin):
         descriptions = {
             'FIXTURE_GENERATE': f'{name} generated fixtures',
             'FIXTURE_REGENERATE': f'{name} regenerated fixtures',
-            'SQUAD_APPROVE': f'{name} approved matchday squad',
             'MATCHDAY_SQUAD_SUBMIT': f'{name} submitted matchday squad',
             'MATCH_REPORT': f'{name} submitted/updated match report',
             'MATCH_REPORT_APPROVE': f'{name} reviewed a match report',

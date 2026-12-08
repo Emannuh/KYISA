@@ -117,7 +117,7 @@
                     {% for row in fixture_action_rows %}
                     {% with f=row.fixture %}
                     <tr class="s-eaecca1">
-                        <td class="s-ae23036">{{ f.match_date|date:"d M Y, H:i" }}</td>
+                        <td class="s-ae23036">{{ f.match_date|date:"d M Y" }}, {{ f.kickoff_time|time:"H:i" }}</td>
                         <td class="s-9168a07">{{ f.competition.name }}</td>
                         <td class="s-673cd69">{{ f.home_team.name }} vs {{ f.away_team.name }}</td>
                         <td class="s-9168a07">{{ f.venue|default:"TBD" }}</td>

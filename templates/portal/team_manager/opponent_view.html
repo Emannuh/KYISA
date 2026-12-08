@@ -8,7 +8,7 @@
         <span>Opponent View</span>
     </div>
     <h1><i class="bi bi-eye"></i> Opponent Team List</h1>
-    <p>{{ fixture.home_team.name }} vs {{ fixture.away_team.name }}   {{ fixture.match_date|date:"d M Y, H:i" }}</p>
+    <p>{{ fixture.home_team.name }} vs {{ fixture.away_team.name }}   {{ fixture.match_date|date:"d M Y" }}, {{ fixture.kickoff_time|time:"H:i" }}</p>
 </div>
 
 <div class="s-9c2702a">

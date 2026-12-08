@@ -3625,6 +3625,8 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .rtl-tile:hover figcaption { transform: none; }
 .rtl-tile--1 { grid-column: span 2; grid-row: span 2; }
 .rtl-tile--6, .rtl-tile--7 { grid-column: span 2; }
+/* Six photos: the last one becomes a full-width panoramic strip */
+.rtl-tile--6:last-child { grid-column: 1 / -1; }
 .rtl-credits { margin: 1rem 0 0; font-size: .72rem; color: #8a7d66; line-height: 1.6; }
 .rtl-credits a { color: inherit; }
 
