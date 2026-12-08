@@ -3706,6 +3706,8 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .rtl-map__pin--venue { background: var(--rtl-gold); color: #1a1a1a; }
 .rtl-map__ext { margin-top: auto; padding-top: 1rem; font-size: .8rem; font-weight: 600; color: #FFD54F; text-decoration: none; }
 .rtl-map__ext:hover { color: #fff; }
+/* Soften OSM colours so the gold and blue markers stand out */
+.lm-tiles { filter: saturate(.72) contrast(1.04) brightness(1.02); }
 /* Leaflet markers and popups */
 .lm-marker .lm-dot { display: block; width: 18px; height: 18px; border-radius: 50%; background: #1E88E5; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .lm-marker--venue { position: relative; }
