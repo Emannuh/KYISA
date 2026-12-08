@@ -377,6 +377,28 @@
                     <p>For officials and guests flying in to Lamu.</p>
                 </div>
             </div>
+
+            <!-- Lamu County map (Leaflet + OpenStreetMap, lazy-loaded) -->
+            <div class="rtl-map reveal">
+                <div class="rtl-map__canvas" id="lamuMap" role="region" aria-label="Map of Lamu County showing Mpeketoni and nearby places">
+                    <div class="rtl-map__loading"><i class="bi bi-map"></i> Loading map of Lamu County</div>
+                    <button type="button" class="rtl-map__reset" data-map-reset hidden><i class="bi bi-arrows-angle-contract"></i> Show all</button>
+                </div>
+                <aside class="rtl-map__panel">
+                    <span class="rtl-map__eyebrow"><i class="bi bi-compass"></i> Host region</span>
+                    <h4 class="rtl-map__title">Lamu County at a glance</h4>
+                    <p class="rtl-map__sub">Tap a place to fly to it on the map.</p>
+                    <ul class="rtl-map__list">
+                        <li><button type="button" data-place="mpeketoni" class="is-venue"><span class="rtl-map__pin rtl-map__pin--venue"><i class="bi bi-star-fill"></i></span><span><strong>Mpeketoni</strong><small>Host town · 12th Edition venue</small></span></button></li>
+                        <li><button type="button" data-place="witu"><span class="rtl-map__pin"><i class="bi bi-signpost-2-fill"></i></span><span><strong>Witu</strong><small>On the road route from Garsen</small></span></button></li>
+                        <li><button type="button" data-place="mokowe"><span class="rtl-map__pin"><i class="bi bi-water"></i></span><span><strong>Mokowe</strong><small>Mainland jetty for boats from Lamu</small></span></button></li>
+                        <li><button type="button" data-place="manda"><span class="rtl-map__pin"><i class="bi bi-airplane-fill"></i></span><span><strong>Manda Airport</strong><small>Flights into Lamu</small></span></button></li>
+                        <li><button type="button" data-place="lamu"><span class="rtl-map__pin"><i class="bi bi-bank2"></i></span><span><strong>Lamu Old Town</strong><small>UNESCO World Heritage Site</small></span></button></li>
+                        <li><button type="button" data-place="shela"><span class="rtl-map__pin"><i class="bi bi-umbrella-fill"></i></span><span><strong>Shela</strong><small>Beach village on Lamu Island</small></span></button></li>
+                    </ul>
+                    <a class="rtl-map__ext" href="https://www.openstreetmap.org/?mlat=-2.3833&amp;mlon=40.7000#map=12/-2.3833/40.7000" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Mpeketoni in full map</a>
+                </aside>
+            </div>
             <p class="rtl-note rtl-note--center"><i class="bi bi-info-circle"></i> Official travel and accommodation guidance for delegations will be shared by the organising committee.</p>
         </div>
 
@@ -863,6 +885,85 @@
 
 {% block extra_js %}
 <script>
+/* ── Lamu County map: loads Leaflet only when the map scrolls near view ── */
+(function(){
+    var box = document.getElementById('lamuMap');
+    if (!box) return;
+    var PLACES = {
+        mpeketoni: { ll: [-2.3833, 40.7000], name: 'Mpeketoni', note: 'Host town of the 12th Edition KYISA Games, 16th to 25th April 2027', venue: true },
+        witu:      { ll: [-2.3889, 40.4378], name: 'Witu', note: 'On the road route from Garsen' },
+        mokowe:    { ll: [-2.2333, 40.8500], name: 'Mokowe', note: 'Mainland jetty for boats from Lamu and Manda' },
+        manda:     { ll: [-2.2522, 40.9131], name: 'Manda Airport', note: 'Flights into Lamu' },
+        lamu:      { ll: [-2.2717, 40.9020], name: 'Lamu Old Town', note: 'UNESCO World Heritage Site' },
+        shela:     { ll: [-2.2958, 40.9192], name: 'Shela', note: 'Beach village on Lamu Island' }
+    };
+    var CSS = { href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' };
+    var JS  = { src:  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',  integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' };
+    var started = false;
+
+    function load(){
+        if (started) return; started = true;
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = CSS.href; l.integrity = CSS.integrity; l.crossOrigin = '';
+        document.head.appendChild(l);
+        var s = document.createElement('script'); s.src = JS.src; s.integrity = JS.integrity; s.crossOrigin = ''; s.onload = build;
+        s.onerror = function(){ box.querySelector('.rtl-map__loading').innerHTML = '<i class="bi bi-exclamation-circle"></i> The map could not load. <a href="https://www.openstreetmap.org/?mlat=-2.3833&mlon=40.7000#map=11/-2.3833/40.7000" target="_blank" rel="noopener">Open it on OpenStreetMap</a>'; };
+        document.body.appendChild(s);
+    }
+
+    function build(){
+        var L = window.L;
+        var map = L.map(box, { scrollWheelZoom: false, zoomControl: false, attributionControl: true });
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            maxZoom: 18, subdomains: 'abcd',
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+        }).addTo(map);
+        box.querySelector('.rtl-map__loading').remove();
+
+        // Indicative travel links (not exact roads)
+        L.polyline([PLACES.witu.ll, PLACES.mpeketoni.ll, PLACES.mokowe.ll], { color: '#F9A825', weight: 3, dashArray: '8 8', opacity: .9 }).addTo(map);
+        L.polyline([PLACES.mokowe.ll, PLACES.manda.ll], { color: '#1E88E5', weight: 3, dashArray: '2 8', opacity: .9 }).addTo(map);
+        L.polyline([PLACES.mokowe.ll, PLACES.lamu.ll], { color: '#1E88E5', weight: 3, dashArray: '2 8', opacity: .9 }).addTo(map);
+
+        var markers = {}, bounds = [];
+        Object.keys(PLACES).forEach(function(k){
+            var p = PLACES[k];
+            var icon = L.divIcon({
+                className: 'lm-marker' + (p.venue ? ' lm-marker--venue' : ''),
+                html: p.venue ? '<span class="lm-pulse"></span><span class="lm-dot"><i class="bi bi-star-fill"></i></span><span class="lm-label">Mpeketoni</span>' : '<span class="lm-dot"></span>',
+                iconSize: p.venue ? [40, 40] : [18, 18], iconAnchor: p.venue ? [20, 20] : [9, 9]
+            });
+            markers[k] = L.marker(p.ll, { icon: icon, title: p.name, zIndexOffset: p.venue ? 1000 : 0 }).addTo(map)
+                .bindPopup('<strong>' + p.name + '</strong><br><span>' + p.note + '</span>', { className: 'lm-popup' });
+            bounds.push(p.ll);
+        });
+        var all = L.latLngBounds(bounds).pad(0.15);
+        map.fitBounds(all);
+        setTimeout(function(){ map.invalidateSize(); map.fitBounds(all); }, 250);
+
+        // Scroll-wheel zoom only after the user clicks the map
+        map.on('click', function(){ map.scrollWheelZoom.enable(); });
+        box.addEventListener('mouseleave', function(){ map.scrollWheelZoom.disable(); });
+
+        var reset = box.querySelector('[data-map-reset]');
+        var buttons = document.querySelectorAll('.rtl-map__list [data-place]');
+        function select(k){
+            buttons.forEach(function(b){ b.classList.toggle('is-active', b.dataset.place === k); });
+            map.flyTo(PLACES[k].ll, k === 'mpeketoni' ? 13 : 14, { duration: 1.2 });
+            markers[k].openPopup();
+            reset.hidden = false;
+        }
+        buttons.forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.place); }); });
+        reset.addEventListener('click', function(){ map.closePopup(); map.flyToBounds(all, { duration: 1 }); reset.hidden = true; buttons.forEach(function(b){ b.classList.remove('is-active'); }); });
+        L.DomEvent.disableClickPropagation(reset);
+    }
+
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { io.disconnect(); load(); } }); }, { rootMargin: '400px 0px' });
+        io.observe(box);
+    } else { load(); }
+})();
+
 /* ── Hero 12th Edition mini countdown ── */
 (function(){
     var card = document.getElementById('heroAnn');

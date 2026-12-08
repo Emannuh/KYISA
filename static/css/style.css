@@ -3668,6 +3668,69 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 @media (max-width: 992px) { .rtl-hall__grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 576px) { .rtl-hall__grid { grid-template-columns: 1fr; } .rtl-ed.is-next { grid-column: auto; } }
 
+/* Lamu County map */
+.rtl-map {
+    display: grid; grid-template-columns: 1fr 340px; margin-top: 2.4rem; border-radius: 22px; overflow: hidden;
+    background: var(--rtl-deep); box-shadow: 0 24px 60px rgba(11,47,74,.22); border: 1px solid rgba(249,168,37,.35);
+}
+.rtl-map__canvas { position: relative; min-height: 460px; background: #dfe8ee; z-index: 0; }
+.rtl-map__loading { position: absolute; inset: 0; display: grid; place-items: center; color: #4a6072; font-weight: 600; text-align: center; padding: 1rem; }
+.rtl-map__loading i { margin-right: .4rem; color: var(--rtl-green); }
+.rtl-map__reset {
+    position: absolute; top: 12px; left: 12px; z-index: 500; border: 0; cursor: pointer;
+    padding: .45rem .8rem; border-radius: 10px; background: #fff; color: var(--rtl-deep); font-weight: 700; font-size: .8rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.rtl-map__panel {
+    padding: 1.6rem 1.4rem; color: #fff;
+    background: radial-gradient(circle at 100% 0%, rgba(249,168,37,.22), transparent 50%), linear-gradient(180deg, var(--rtl-ocean), var(--rtl-deep));
+    display: flex; flex-direction: column;
+}
+.rtl-map__eyebrow { font-size: .7rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #FFD54F; }
+.rtl-map__eyebrow i { margin-right: .3rem; }
+.rtl-map__title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.4rem; margin: .4rem 0 .2rem; color: #fff; }
+.rtl-map__sub { margin: 0 0 1rem; font-size: .82rem; color: rgba(255,255,255,.65); }
+.rtl-map__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.rtl-map__list button {
+    width: 100%; display: flex; align-items: center; gap: .75rem; text-align: left; cursor: pointer;
+    padding: .55rem .65rem; border-radius: 12px; border: 1px solid transparent; background: rgba(255,255,255,.05); color: #fff;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+.rtl-map__list button:hover { background: rgba(255,255,255,.1); transform: translateX(3px); }
+.rtl-map__list button.is-active { border-color: rgba(249,168,37,.7); background: rgba(249,168,37,.12); }
+.rtl-map__list strong { display: block; font-size: .92rem; }
+.rtl-map__list small { display: block; font-size: .74rem; color: rgba(255,255,255,.6); }
+.rtl-map__pin { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.1); color: #90CAF9; }
+.rtl-map__pin--venue { background: var(--rtl-gold); color: #1a1a1a; }
+.rtl-map__ext { margin-top: auto; padding-top: 1rem; font-size: .8rem; font-weight: 600; color: #FFD54F; text-decoration: none; }
+.rtl-map__ext:hover { color: #fff; }
+/* Leaflet markers and popups */
+.lm-marker .lm-dot { display: block; width: 18px; height: 18px; border-radius: 50%; background: #1E88E5; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.lm-marker--venue { position: relative; }
+.lm-marker--venue .lm-dot {
+    position: absolute; inset: 0; width: 40px; height: 40px; display: grid; place-items: center;
+    background: var(--rtl-gold, #F9A825); color: #1a1a1a; font-size: 1rem; border: 3px solid #fff;
+}
+.lm-marker--venue .lm-pulse { position: absolute; inset: -10px; border-radius: 50%; background: rgba(249,168,37,.35); animation: lm-pulse 2s ease-out infinite; }
+@keyframes lm-pulse { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.lm-marker--venue .lm-label {
+    position: absolute; left: 50%; top: 46px; transform: translateX(-50%); white-space: nowrap;
+    padding: .2rem .6rem; border-radius: 99px; background: #06192a; color: #fff; font-weight: 800; font-size: .75rem; letter-spacing: .5px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.3);
+}
+.lm-popup .leaflet-popup-content-wrapper { border-radius: 12px; }
+.lm-popup .leaflet-popup-content { margin: .7rem .9rem; font-family: 'Inter', sans-serif; font-size: .85rem; line-height: 1.4; }
+.lm-popup strong { font-family: 'Outfit', sans-serif; font-size: 1rem; color: #06192a; }
+@media (max-width: 992px) {
+    .rtl-map { grid-template-columns: 1fr; }
+    .rtl-map__canvas { min-height: 380px; }
+    .rtl-map__list { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 576px) {
+    .rtl-map__canvas { min-height: 320px; }
+    .rtl-map__list { grid-template-columns: 1fr; }
+}
+
 /* Responsive */
 @media (max-width: 992px) {
     .rtl-timeline { grid-template-columns: repeat(3, 1fr); row-gap: 1.6rem; }
