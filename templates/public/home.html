@@ -1,5 +1,5 @@
 {% extends "public/base.html" %}
-{% load static %}
+{% load static assets %}
 
 {% block title %}Home{% endblock %}
 {% block meta_description %}KYISA official website live match scores, fixtures, results, news, and gallery from Kenya Youth Intercounty Sports Association competitions.{% endblock %}
@@ -224,249 +224,40 @@
 </section>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     ROAD TO LAMU: 12TH EDITION (countdown, call for registration, journey, gallery)
-     Event dates live in the data-* attributes below; edit them there.
-     Gallery photos and credits come from LAMU_GALLERY in kyisa_cms/web_views.py.
+     ROAD TO LAMU: 12TH EDITION (countdown and call for registration)
+     Dates come from TWELFTH_EDITION in kyisa_cms/web_views.py. The full story
+     (journey, map, hosts and champions, gallery) lives on /lamu-2027/.
      ══════════════════════════════════════════════════════════════════════════ -->
 <section class="rtl" id="road-to-lamu"
-         data-announced="2026-12-01T00:00:00+03:00"
-         data-start="2027-04-16T00:00:00+03:00"
-         data-end="2027-04-25T23:59:59+03:00">
+         data-announced="{{ rtl_dates.announced }}"
+         data-start="{{ rtl_dates.start }}"
+         data-end="{{ rtl_dates.end }}">
 
-    <!-- ── 1. Countdown hero ─────────────────────────────────────────── -->
-    <div class="rtl-hero">
-        <div class="rtl-hero__slides" aria-hidden="true">
-            {% for img in lamu_gallery %}
-            <div class="rtl-hero__slide{% if forloop.first %} is-active{% endif %}" style="background-image:url('{% static img.file %}');background-position:{{ img.focus }};"></div>
-            {% endfor %}
-        </div>
-        <div class="rtl-hero__shade" aria-hidden="true"></div>
-
-        <div class="rtl-sun" aria-hidden="true"></div>
-        <svg class="rtl-dhow" viewBox="0 0 120 90" aria-hidden="true">
-            <path d="M58 6 C 30 30, 22 52, 20 66 L 60 66 Z" fill="rgba(255,255,255,.92)"/>
-            <path d="M62 14 L 62 66 L 92 66 C 88 48, 78 30, 62 14 Z" fill="rgba(255,255,255,.75)"/>
-            <rect x="59" y="4" width="2.5" height="64" fill="#3b2a1a"/>
-            <path d="M8 68 L 112 68 C 104 82, 92 86, 60 86 C 30 86, 16 82, 8 68 Z" fill="#3b2a1a"/>
-        </svg>
-        <svg class="rtl-waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-            <path class="rtl-wave rtl-wave--back"  d="M0,64 C240,112 480,16 720,56 C960,96 1200,24 1440,60 L1440,120 L0,120 Z"/>
-            <path class="rtl-wave rtl-wave--mid"   d="M0,80 C200,40 440,110 720,76 C1000,42 1220,104 1440,78 L1440,120 L0,120 Z"/>
-            <path class="rtl-wave rtl-wave--front" d="M0,96 C260,70 520,118 760,96 C1000,74 1220,112 1440,94 L1440,120 L0,120 Z"/>
-        </svg>
-
-        <div class="container rtl-hero__inner">
-            <p class="rtl-eyebrow"><span class="rtl-eyebrow__dot"></span> The Road to Lamu</p>
-            <h2 class="rtl-title">
-                <span class="rtl-title__ed">12th Edition</span>
-                KYISA Games <em>Mpeketoni, Lamu County</em>
-            </h2>
-            <p class="rtl-meta">
-                <span><i class="bi bi-calendar-event"></i> 16th to 25th April 2027</span>
-                <span><i class="bi bi-geo-alt-fill"></i> Mpeketoni Town</span>
-            </p>
-
-            <div class="rtl-count" role="timer" aria-label="Countdown to the 12th Edition Games">
-                <p class="rtl-count__label" data-rtl-label>Countdown to opening day</p>
-                <div class="rtl-count__grid">
-                    <div class="rtl-unit" data-unit="days">
-                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
-                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Days</span>
-                    </div>
-                    <div class="rtl-unit" data-unit="hours">
-                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
-                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Hours</span>
-                    </div>
-                    <div class="rtl-unit" data-unit="minutes">
-                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
-                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Minutes</span>
-                    </div>
-                    <div class="rtl-unit" data-unit="seconds">
-                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
-                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Seconds</span>
-                    </div>
-                </div>
-                <div class="rtl-progress" aria-hidden="true">
-                    <div class="rtl-progress__track"><div class="rtl-progress__bar" data-rtl-progress><span class="rtl-progress__boat"><i class="bi bi-geo-alt-fill"></i></span></div></div>
-                    <div class="rtl-progress__ends"><span>Host announced</span><span>Kick-off in Mpeketoni</span></div>
-                </div>
-            </div>
-
-            <div class="rtl-ctas">
-                <a href="{% url 'county_admin_register' %}" class="rtl-btn rtl-btn--gold"><i class="bi bi-flag-fill"></i> Register your county</a>
-                <a href="{% url 'team_register' %}" class="rtl-btn rtl-btn--ghost"><i class="bi bi-people-fill"></i> Register a team</a>
-            </div>
-        </div>
-    </div>
+{% include "public/partials/rtl_hero.html" %}
 
     <div class="container rtl-body">
-
-        <!-- ── 2. Call for registration ──────────────────────────────── -->
-        <div class="rtl-call reveal">
-            <a href="{% static 'img/kyisa_12th_edition_host.jpg' %}" class="rtl-call__poster" target="_blank" rel="noopener">
-                <img src="{% static 'img/kyisa_12th_edition_host.jpg' %}" alt="Official KYISA poster: 12th Edition Games host county Mpeketoni, Lamu County, 16th to 25th April 2027" loading="lazy">
-                <span class="rtl-call__zoom"><i class="bi bi-arrows-fullscreen"></i> View poster</span>
-            </a>
-            <div class="rtl-call__body">
-                <span class="rtl-tag">Call for registration</span>
-                <h3 class="rtl-h3">Counties, the coast is calling.</h3>
-                <p class="rtl-lead">Registration for the 12th Edition of the Kenya Youth Inter-County Sports Games is open. Every county is invited to bring its best young athletes to Mpeketoni, Lamu County, from 16th to 25th April 2027.</p>
-                <ol class="rtl-steps">
-                    <li><span>1</span><div><strong>Register your county</strong>Your county sports officer creates the county admin account.</div></li>
-                    <li><span>2</span><div><strong>Register your teams</strong>Add each team and its players for the disciplines you are entering.</div></li>
-                    <li><span>3</span><div><strong>Verification and approval</strong>KYISA verifies players and confirms your delegation.</div></li>
-                    <li><span>4</span><div><strong>Travel to Mpeketoni</strong>Arrive, get accredited and compete.</div></li>
-                </ol>
-                <div class="rtl-call__ctas">
-                    <a href="{% url 'county_admin_register' %}" class="rtl-btn rtl-btn--green"><i class="bi bi-flag-fill"></i> Register your county</a>
-                    <a href="{% url 'team_register' %}" class="rtl-btn rtl-btn--outline"><i class="bi bi-people-fill"></i> Register a team</a>
-                </div>
-                <p class="rtl-note"><i class="bi bi-info-circle"></i> Registration deadlines and accreditation dates will be announced by the KYISA National Executive Committee.</p>
-            </div>
-        </div>
-
-        <!-- ── 3. The journey to Mpeketoni ───────────────────────────── -->
-        <div class="rtl-journey">
-            <div class="rtl-sechead reveal">
-                <span class="rtl-tag rtl-tag--green">Your journey</span>
-                <h3 class="rtl-h3">From your county to the Lamu coast</h3>
-                <p class="rtl-lead">Every milestone on the way to the 12th Edition, and how delegations get to Mpeketoni.</p>
-            </div>
-
-            <div class="rtl-timeline" data-rtl-timeline>
-                <div class="rtl-timeline__line"><div class="rtl-timeline__fill" data-rtl-fill></div></div>
-                <div class="rtl-stop is-done reveal">
-                    <div class="rtl-stop__dot"><i class="bi bi-megaphone-fill"></i></div>
-                    <div class="rtl-stop__card"><span class="rtl-stop__when">December 2026</span><strong>Host county announced</strong><p>Mpeketoni, Lamu County confirmed as host of the 12th Edition.</p></div>
-                </div>
-                <div class="rtl-stop is-now reveal" style="--delay:80ms;">
-                    <div class="rtl-stop__dot"><i class="bi bi-pencil-square"></i></div>
-                    <div class="rtl-stop__card"><span class="rtl-stop__when">Open now</span><strong>County and team registration</strong><p>Counties register, then add their teams and players.</p></div>
-                </div>
-                <div class="rtl-stop reveal" style="--delay:160ms;">
-                    <div class="rtl-stop__dot"><i class="bi bi-patch-check-fill"></i></div>
-                    <div class="rtl-stop__card"><span class="rtl-stop__when">Date to be announced</span><strong>Verification and approval</strong><p>Player eligibility checks and delegation confirmation.</p></div>
-                </div>
-                <div class="rtl-stop reveal" style="--delay:240ms;">
-                    <div class="rtl-stop__dot"><i class="bi bi-bus-front-fill"></i></div>
-                    <div class="rtl-stop__card"><span class="rtl-stop__when">April 2027</span><strong>Arrival and accreditation</strong><p>Delegations travel to Mpeketoni and collect accreditation.</p></div>
-                </div>
-                <div class="rtl-stop reveal" style="--delay:320ms;">
-                    <div class="rtl-stop__dot"><i class="bi bi-fire"></i></div>
-                    <div class="rtl-stop__card"><span class="rtl-stop__when">16th April 2027</span><strong>Opening day</strong><p>The 12th Edition Games begin in Mpeketoni Town.</p></div>
-                </div>
-                <div class="rtl-stop reveal" style="--delay:400ms;">
-                    <div class="rtl-stop__dot"><i class="bi bi-trophy-fill"></i></div>
-                    <div class="rtl-stop__card"><span class="rtl-stop__when">25th April 2027</span><strong>Finals and closing</strong><p>Champions crowned on the Lamu coast.</p></div>
-                </div>
-            </div>
-
-            <div class="rtl-routes">
-                <div class="rtl-route reveal">
-                    <div class="rtl-route__head"><i class="bi bi-signpost-split-fill"></i><strong>By road</strong></div>
-                    <div class="rtl-route__path">
-                        <span>Mombasa</span><i class="bi bi-chevron-right"></i><span>Malindi</span><i class="bi bi-chevron-right"></i><span>Garsen</span><i class="bi bi-chevron-right"></i><span>Witu</span><i class="bi bi-chevron-right"></i><span class="is-dest">Mpeketoni</span>
-                    </div>
-                    <p>The main route for county buses travelling up the coast.</p>
-                </div>
-                <div class="rtl-route reveal" style="--delay:100ms;">
-                    <div class="rtl-route__head"><i class="bi bi-airplane-fill"></i><strong>By air and sea</strong></div>
-                    <div class="rtl-route__path">
-                        <span>Manda Airport</span><i class="bi bi-chevron-right"></i><span>Boat to Mokowe</span><i class="bi bi-chevron-right"></i><span class="is-dest">Mpeketoni</span>
-                    </div>
-                    <p>For officials and guests flying in to Lamu.</p>
-                </div>
-            </div>
-
-            <!-- Lamu County map (Leaflet + OpenStreetMap, lazy-loaded) -->
-            <div class="rtl-map reveal">
-                <div class="rtl-map__canvas" id="lamuMap" role="region" aria-label="Map of Lamu County showing Mpeketoni and nearby places">
-                    <div class="rtl-map__loading"><i class="bi bi-map"></i> Loading map of Lamu County</div>
-                    <button type="button" class="rtl-map__reset" data-map-reset hidden><i class="bi bi-arrows-angle-contract"></i> Show all</button>
-                </div>
-                <aside class="rtl-map__panel">
-                    <span class="rtl-map__eyebrow"><i class="bi bi-compass"></i> Host region</span>
-                    <h4 class="rtl-map__title">Lamu County at a glance</h4>
-                    <p class="rtl-map__sub">Tap a place to fly to it on the map.</p>
-                    <ul class="rtl-map__list">
-                        <li><button type="button" data-place="mpeketoni" class="is-venue"><span class="rtl-map__pin rtl-map__pin--venue"><i class="bi bi-star-fill"></i></span><span><strong>Mpeketoni</strong><small>Host town · 12th Edition venue</small></span></button></li>
-                        <li><button type="button" data-place="witu"><span class="rtl-map__pin"><i class="bi bi-signpost-2-fill"></i></span><span><strong>Witu</strong><small>On the road route from Garsen</small></span></button></li>
-                        <li><button type="button" data-place="mokowe"><span class="rtl-map__pin"><i class="bi bi-water"></i></span><span><strong>Mokowe</strong><small>Mainland jetty for boats from Lamu</small></span></button></li>
-                        <li><button type="button" data-place="manda"><span class="rtl-map__pin"><i class="bi bi-airplane-fill"></i></span><span><strong>Manda Airport</strong><small>Flights into Lamu</small></span></button></li>
-                        <li><button type="button" data-place="lamu"><span class="rtl-map__pin"><i class="bi bi-bank2"></i></span><span><strong>Lamu Old Town</strong><small>UNESCO World Heritage Site</small></span></button></li>
-                        <li><button type="button" data-place="shela"><span class="rtl-map__pin"><i class="bi bi-umbrella-fill"></i></span><span><strong>Shela</strong><small>Beach village on Lamu Island</small></span></button></li>
-                    </ul>
-                    <a class="rtl-map__ext" href="https://www.openstreetmap.org/?mlat=-2.3833&amp;mlon=40.7000#map=12/-2.3833/40.7000" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Mpeketoni in full map</a>
-                </aside>
-            </div>
-            <p class="rtl-note rtl-note--center"><i class="bi bi-info-circle"></i> Official travel and accommodation guidance for delegations will be shared by the organising committee.</p>
-        </div>
-
-        <!-- ── 4. Hosts and champions ───────────────────────────────── -->
-        {% if kyisa_editions %}
-        <div class="rtl-hall">
-            <div class="rtl-sechead reveal">
-                <span class="rtl-tag rtl-tag--green">The road so far</span>
-                <h3 class="rtl-h3">Hosts and champions</h3>
-                <p class="rtl-lead">Every edition of the KYISA Games, the counties that hosted them, and the counties that took the overall crown.</p>
-            </div>
-            <div class="rtl-hall__grid">
-                {% for ed in kyisa_editions %}
-                <article class="rtl-ed{% if ed.upcoming %} is-next{% endif %}{% if not ed.host %} is-tbc{% endif %} reveal" style="--delay:{{ forloop.counter0 }}0ms;">
-                    <div class="rtl-ed__top">
-                        <span class="rtl-ed__num">{{ ed.edition }}<sup>{% if ed.edition == 1 %}st{% elif ed.edition == 2 %}nd{% elif ed.edition == 3 %}rd{% else %}th{% endif %}</sup></span>
-                        <span class="rtl-ed__year">{% if ed.upcoming %}Next{% elif ed.year %}{{ ed.year }}{% else %}Edition{% endif %}</span>
-                    </div>
-                    <div class="rtl-ed__row">
-                        <i class="bi bi-geo-alt-fill"></i>
-                        <div><small>Host</small><strong{% if not ed.host %} class="is-tbc"{% endif %}>{{ ed.host|default:"To be confirmed" }}</strong>{% if ed.venue %}<em>{{ ed.venue }}</em>{% endif %}</div>
-                    </div>
-                    <div class="rtl-ed__row rtl-ed__row--champ">
-                        <i class="bi bi-trophy-fill"></i>
-                        <div><small>Overall champion</small>
-                            {% if ed.upcoming %}<strong>Could it be your county?</strong>
-                            {% else %}<strong{% if not ed.champion %} class="is-tbc"{% endif %}>{{ ed.champion|default:"To be confirmed" }}</strong>{% endif %}
-                            {% if ed.note %}<em>{{ ed.note }}</em>{% endif %}
-                        </div>
-                    </div>
-                    {% if ed.upcoming %}<a href="{% url 'county_admin_register' %}" class="rtl-ed__cta">Register to compete <i class="bi bi-arrow-right"></i></a>{% endif %}
-                </article>
-                {% endfor %}
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- ── 5. Discover Lamu ──────────────────────────────────────── -->
-        {% if lamu_gallery %}
-        <div class="rtl-discover">
-            <div class="rtl-sechead reveal">
-                <span class="rtl-tag rtl-tag--green">Discover Lamu</span>
-                <h3 class="rtl-h3">Where the games meet the Swahili coast</h3>
-                <p class="rtl-lead">Lamu Old Town is a UNESCO World Heritage Site and one of the oldest living Swahili settlements in East Africa. Here is a taste of what awaits.</p>
-            </div>
-            <div class="rtl-mosaic">
-                {% for img in lamu_gallery %}
-                <figure class="rtl-tile rtl-tile--{{ forloop.counter }} reveal" style="--delay:{{ forloop.counter0 }}00ms;">
-                    <img src="{% static img.file %}" alt="{{ img.caption }}" loading="lazy" style="object-position:{{ img.focus }};">
-                    <figcaption>{{ img.caption }}</figcaption>
-                </figure>
-                {% endfor %}
-            </div>
-            <p class="rtl-credits">Photos via Wikimedia Commons:
-                {% for img in lamu_gallery %}<a href="{{ img.source }}" target="_blank" rel="noopener">{{ img.caption }}</a> by {{ img.author }} ({{ img.license }}){% if not forloop.last %}; {% endif %}{% endfor %}.
-            </p>
-        </div>
-        {% endif %}
+{% include "public/partials/rtl_call.html" %}
+        <a href="{% url 'road_to_lamu' %}" class="rtl-more reveal">
+            <span class="rtl-more__icon" aria-hidden="true"><i class="bi bi-compass"></i></span>
+            <span class="rtl-more__text">
+                <strong>Plan the journey to Mpeketoni</strong>
+                <span>Milestones, travel routes, an interactive map of Lamu County, past hosts and champions, and the sights of the Swahili coast.</span>
+            </span>
+            <span class="rtl-more__cta">Explore the Road to Lamu <i class="bi bi-arrow-right"></i></span>
+        </a>
     </div>
 </section>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
      LATEST KYISA NEWS
      ══════════════════════════════════════════════════════════════════════════ -->
-<section class="sec kn-section" id="latest-news">
+<section class="sec kh-sec kn-section" id="latest-news">
     <div class="container">
-        <div class="kn-header reveal">
-            <h2 class="kn-heading">Latest KYISA news</h2>
+        <div class="kh-head kh-head--split reveal">
+            <div>
+                <span class="kh-tag kh-tag--green"><i class="bi bi-newspaper"></i> News</span>
+                <h2 class="kh-title">Latest KYISA news</h2>
+            </div>
             <a href="{% url 'news_media:news_list' %}" class="kn-all-btn">All KYISA news</a>
         </div>
         <div class="kn-grid">
@@ -500,19 +291,15 @@
 </section>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     MEDIA HIGHLIGHTS PHOTOS, NEWS, VIDEOS FROM MEDIA MANAGER
-     ══════════════════════════════════════════════════════════════════════════ -->
-
-<!-- ══════════════════════════════════════════════════════════════════════════
      GROUP STANDINGS
      ══════════════════════════════════════════════════════════════════════════ -->
 {% if standings_data %}
-<section class="sec s-c2574a6" id="standings">
+<section class="sec kh-sec kh-alt" id="standings">
     <div class="container">
-        <div class="reveal s-bed805c">
-            <span class="s-7d152f6"><i class="bi bi-table"></i> Standings</span>
-            <h2 class="s-f7aef1c">Group Tables</h2>
-            <p class="s-bcb6473">Live standings updated after each match</p>
+        <div class="kh-head reveal">
+            <span class="kh-tag kh-tag--green"><i class="bi bi-table"></i> Standings</span>
+            <h2 class="kh-title">Group tables</h2>
+            <p class="kh-sub">Live standings, updated after each match.</p>
         </div>
 
         {% for comp_data in standings_data %}
@@ -543,7 +330,7 @@
                             </thead>
                             <tbody>
                                 {% for pt in pool_info.teams %}
-                                <tr style="border-bottom:1px solid #eee;{% if forloop.counter <= 2 %}background:rgba(27,94,32,.04);{% endif %}">
+                                <tr class="st-row{% if forloop.counter <= 2 %} is-top{% endif %}">
                                     <td class="s-3acdf10">
                                         <span class="s-390391d">{{ forloop.counter }}</span>
                                         {{ pt.team.name }}
@@ -571,20 +358,20 @@
 {% endif %}
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     KNOCKOUT BRACKET Auto-shows when knockout matches exist
+     KNOCKOUT STAGE (shows when knockout matches exist)
      ══════════════════════════════════════════════════════════════════════════ -->
 {% if knockout_fixtures %}
-<section class="sec s-4bb0bb3" id="knockout">
+<section class="sec kh-sec{% if not standings_data %} kh-alt{% endif %}" id="knockout">
     <div class="container">
-        <div class="reveal s-bed805c">
-            <span class="s-3a2d037"><i class="bi bi-trophy"></i> Knockout Stage</span>
-            <h2 class="s-f7aef1c">Elimination Rounds</h2>
-            <p class="s-bcb6473">KNOCK OUT STAGE RESULTS</p>
+        <div class="kh-head reveal">
+            <span class="kh-tag kh-tag--gold"><i class="bi bi-trophy"></i> Knockout stage</span>
+            <h2 class="kh-title">Elimination rounds</h2>
+            <p class="kh-sub">Every knockout fixture, from the first round to the final.</p>
         </div>
 
         <div class="s-decc7f3">
             {% for fx in knockout_fixtures %}
-            <div class="reveal" style="--delay:{{ forloop.counter0 }}0ms;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);overflow:hidden;min-width:280px;max-width:320px;flex:1;">
+            <div class="ko-card reveal" style="--delay:{{ forloop.counter0 }}0ms;">
                 <div class="s-e9cf170">
                     <span class="s-d573e6b">{{ fx.get_knockout_round_display }}</span>
                     {% if fx.status == 'live' %}
@@ -599,15 +386,15 @@
                 </div>
                 <div class="s-499aa75">
                     <div class="s-38ab263">
-                        <span style="font-weight:{% if fx.winner == fx.home_team %}800{% else %}600{% endif %};font-size:.88rem;color:{% if fx.winner == fx.home_team %}#1B5E20{% else %}#333{% endif %};">{{ fx.home_team.name|default:"TBA" }}</span>
+                        <span class="ko-team{% if fx.winner and fx.winner == fx.home_team %} is-winner{% endif %}">{{ fx.home_team.name|default:"TBA" }}</span>
                         {% if fx.home_score is not None %}
-                        <span style="font-weight:800;font-size:1.1rem;color:{% if fx.winner == fx.home_team %}#1B5E20{% else %}#333{% endif %};">{{ fx.home_score }}</span>
+                        <span class="ko-score{% if fx.winner and fx.winner == fx.home_team %} is-winner{% endif %}">{{ fx.home_score }}</span>
                         {% endif %}
                     </div>
                     <div class="s-9833a16">
-                        <span style="font-weight:{% if fx.winner == fx.away_team %}800{% else %}600{% endif %};font-size:.88rem;color:{% if fx.winner == fx.away_team %}#1B5E20{% else %}#333{% endif %};">{{ fx.away_team.name|default:"TBA" }}</span>
+                        <span class="ko-team{% if fx.winner and fx.winner == fx.away_team %} is-winner{% endif %}">{{ fx.away_team.name|default:"TBA" }}</span>
                         {% if fx.away_score is not None %}
-                        <span style="font-weight:800;font-size:1.1rem;color:{% if fx.winner == fx.away_team %}#1B5E20{% else %}#333{% endif %};">{{ fx.away_score }}</span>
+                        <span class="ko-score{% if fx.winner and fx.winner == fx.away_team %} is-winner{% endif %}">{{ fx.away_score }}</span>
                         {% endif %}
                     </div>
                     {% if fx.home_penalties is not None and fx.away_penalties is not None %}
@@ -629,22 +416,24 @@
 {% endif %}
 
 {% if latest_albums or latest_videos %}
-<section class="sec media-highlights" id="news">
+<!-- ══════════════════════════════════════════════════════════════════════════
+     GALLERY: PHOTOS AND VIDEOS FROM THE MEDIA MANAGER
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="sec kh-sec media-highlights{% if knockout_fixtures %}{% if standings_data %} kh-alt{% endif %}{% elif not standings_data %} kh-alt{% endif %}" id="news">
     <div class="container">
 
-        <!-- Section hero intro -->
-        <div class="mh-hero reveal">
-            <span class="mh-hero__badge"><i class="bi bi-broadcast"></i> Photos & Videos</span>
-            <h2 class="mh-hero__title">Latest from <span class="text-gold">KYISA</span></h2>
-            <p class="mh-hero__sub">Photos and videos from the KYISA Games.</p>
+        <div class="kh-head reveal">
+            <span class="kh-tag kh-tag--green"><i class="bi bi-camera"></i> Gallery</span>
+            <h2 class="kh-title">Photos and videos</h2>
+            <p class="kh-sub">Moments from the KYISA Games, on and off the field.</p>
         </div>
 
         <!-- ── Photo Albums ──────────────────────────────────────────── -->
         {% if latest_albums %}
         <div class="mh-block">
             <div class="mh-header">
-                <h2 class="sec-title"><i class="bi bi-images"></i> Photo Gallery</h2>
-                <a href="{% url 'news_media:gallery_list' %}" class="mh-view-all">View All <i class="bi bi-arrow-right"></i></a>
+                <h3 class="mh-subtitle"><i class="bi bi-images"></i> Photo albums</h3>
+                <a href="{% url 'news_media:gallery_list' %}" class="mh-view-all">View all <i class="bi bi-arrow-right"></i></a>
             </div>
             <div class="mh-grid mh-grid--albums">
                 {% for album in latest_albums %}
@@ -675,8 +464,8 @@
         {% if latest_videos %}
         <div class="mh-block">
             <div class="mh-header">
-                <h2 class="sec-title"><i class="bi bi-play-circle"></i> Videos</h2>
-                <a href="{% url 'news_media:videos_list' %}" class="mh-view-all">View All <i class="bi bi-arrow-right"></i></a>
+                <h3 class="mh-subtitle"><i class="bi bi-play-circle"></i> Videos</h3>
+                <a href="{% url 'news_media:videos_list' %}" class="mh-view-all">View all <i class="bi bi-arrow-right"></i></a>
             </div>
             <div class="mh-grid mh-grid--videos">
                 {% for video in latest_videos %}
@@ -730,9 +519,10 @@
     <!-- Results & Statistics strip -->
     <div class="mc-stats">
         <div class="container">
-            <div class="mc-stats__header reveal s-032118a">
-                <h2 class="s-ce696ee">Results &amp; Statistics</h2>
-                <p class="s-a417278">A decade of youth sports excellence across Kenya</p>
+            <div class="kh-head kh-head--dark reveal">
+                <span class="kh-tag kh-tag--onDark"><i class="bi bi-bar-chart-fill"></i> Match centre</span>
+                <h2 class="kh-title">Results and statistics</h2>
+                <p class="kh-sub">A decade of youth sports excellence across Kenya.</p>
             </div>
             <div class="mc-stats__row">
                 <div class="mc-stat reveal">
@@ -769,7 +559,7 @@
                         <span class="s-44f4fb2"></span>
                         LIVE
                     </span>
-                    <h3 class="s-3d73642">Live Matches</h3>
+                    <h3 class="mc-live-strip__title">Live matches</h3>
                 </div>
                 <div class="mc-live-cards">
                     {% for m in live_matches %}
@@ -801,7 +591,7 @@
                 <div class="mc-col">
                     <div class="mc-col__head reveal">
                         {% if live_matches %}<span class="mc-badge mc-badge--red">Live</span>{% else %}<span class="mc-badge">Next up</span>{% endif %}
-                        <h3 class="mc-col__title">Upcoming Fixtures</h3>
+                        <h3 class="mc-col__title">Upcoming fixtures</h3>
                     </div>
                     {% if upcoming_fixtures %}
                     <div class="mc-cards">
@@ -835,7 +625,7 @@
                 <div class="mc-col">
                     <div class="mc-col__head reveal">
                         <span class="mc-badge">Results</span>
-                        <h3 class="mc-col__title">Recent Scores</h3>
+                        <h3 class="mc-col__title">Recent scores</h3>
                     </div>
                     {% if recent_results %}
                     <div class="mc-cards">
@@ -867,7 +657,7 @@
                         {% endfor %}
                     </div>
                     <div class="reveal s-b032bcb">
-                        <a href="{% url 'public_results' %}" class="btn btn--outline btn--sm">All Results →</a>
+                        <a href="{% url 'public_results' %}" class="kn-all-btn">All results <i class="bi bi-arrow-right"></i></a>
                     </div>
                     {% else %}
                     <div class="mc-empty reveal">
@@ -884,99 +674,8 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% asset 'js/road-to-lamu.js' %}" defer></script>
 <script>
-/* ── Lamu County map: loads Leaflet only when the map scrolls near view ── */
-(function(){
-    var box = document.getElementById('lamuMap');
-    if (!box) return;
-    var PLACES = {
-        mpeketoni: { ll: [-2.3833, 40.7000], name: 'Mpeketoni', note: 'Host town of the 12th Edition KYISA Games, 16th to 25th April 2027', venue: true },
-        witu:      { ll: [-2.3889, 40.4378], name: 'Witu', note: 'On the road route from Garsen' },
-        mokowe:    { ll: [-2.2333, 40.8500], name: 'Mokowe', note: 'Mainland jetty for boats from Lamu and Manda' },
-        manda:     { ll: [-2.2522, 40.9131], name: 'Manda Airport', note: 'Flights into Lamu' },
-        lamu:      { ll: [-2.2717, 40.9020], name: 'Lamu Old Town', note: 'UNESCO World Heritage Site' },
-        shela:     { ll: [-2.2958, 40.9192], name: 'Shela', note: 'Beach village on Lamu Island' }
-    };
-    var CSS = { href: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' };
-    var JS  = { src:  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',  integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' };
-    var started = false;
-
-    function load(){
-        if (started) return; started = true;
-        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = CSS.href; l.integrity = CSS.integrity; l.crossOrigin = '';
-        document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = JS.src; s.integrity = JS.integrity; s.crossOrigin = ''; s.onload = build;
-        s.onerror = function(){ box.querySelector('.rtl-map__loading').innerHTML = '<i class="bi bi-exclamation-circle"></i> The map could not load. <a href="https://www.openstreetmap.org/?mlat=-2.3833&mlon=40.7000#map=11/-2.3833/40.7000" target="_blank" rel="noopener">Open it on OpenStreetMap</a>'; };
-        document.body.appendChild(s);
-    }
-
-    function build(){
-        var L = window.L;
-        var map = L.map(box, { scrollWheelZoom: false, zoomControl: false, attributionControl: true });
-        L.control.zoom({ position: 'bottomright' }).addTo(map);
-        // OpenStreetMap standard tiles: free, no API key. The OSM tile policy requires
-        // attribution and a Referer; the site-wide policy is same-origin, so tiles alone
-        // send the origin (domain only, never paths) via referrerPolicy.
-        var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19, className: 'lm-tiles', referrerPolicy: 'strict-origin-when-cross-origin',
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-        }).addTo(map);
-        var loading = box.querySelector('.rtl-map__loading');
-        loading.style.display = 'none';
-        // Fallback: if tiles fail repeatedly, hide them and show a clean message
-        var tileErrors = 0;
-        tiles.on('tileerror', function(){
-            if (++tileErrors !== 4) return;
-            map.removeLayer(tiles);
-            loading.style.display = '';
-            loading.classList.add('is-error');
-            loading.innerHTML = '<span><i class="bi bi-map"></i> Map background unavailable right now.<br><a href="https://www.openstreetmap.org/?mlat=-2.3833&amp;mlon=40.7000#map=11/-2.3833/40.7000" target="_blank" rel="noopener">Open Lamu County on OpenStreetMap</a></span>';
-        });
-
-        // Indicative travel links (not exact roads)
-        L.polyline([PLACES.witu.ll, PLACES.mpeketoni.ll, PLACES.mokowe.ll], { color: '#F9A825', weight: 3, dashArray: '8 8', opacity: .9 }).addTo(map);
-        L.polyline([PLACES.mokowe.ll, PLACES.manda.ll], { color: '#1E88E5', weight: 3, dashArray: '2 8', opacity: .9 }).addTo(map);
-        L.polyline([PLACES.mokowe.ll, PLACES.lamu.ll], { color: '#1E88E5', weight: 3, dashArray: '2 8', opacity: .9 }).addTo(map);
-
-        var markers = {}, bounds = [];
-        Object.keys(PLACES).forEach(function(k){
-            var p = PLACES[k];
-            var icon = L.divIcon({
-                className: 'lm-marker' + (p.venue ? ' lm-marker--venue' : ''),
-                html: p.venue ? '<span class="lm-pulse"></span><span class="lm-dot"><i class="bi bi-star-fill"></i></span><span class="lm-label">Mpeketoni</span>' : '<span class="lm-dot"></span>',
-                iconSize: p.venue ? [40, 40] : [18, 18], iconAnchor: p.venue ? [20, 20] : [9, 9]
-            });
-            markers[k] = L.marker(p.ll, { icon: icon, title: p.name, zIndexOffset: p.venue ? 1000 : 0 }).addTo(map)
-                .bindPopup('<strong>' + p.name + '</strong><br><span>' + p.note + '</span>', { className: 'lm-popup' });
-            bounds.push(p.ll);
-        });
-        var all = L.latLngBounds(bounds).pad(0.15);
-        map.fitBounds(all);
-        setTimeout(function(){ map.invalidateSize(); map.fitBounds(all); }, 250);
-
-        // Scroll-wheel zoom only after the user clicks the map
-        map.on('click', function(){ map.scrollWheelZoom.enable(); });
-        box.addEventListener('mouseleave', function(){ map.scrollWheelZoom.disable(); });
-
-        var reset = box.querySelector('[data-map-reset]');
-        var buttons = document.querySelectorAll('.rtl-map__list [data-place]');
-        function select(k){
-            buttons.forEach(function(b){ b.classList.toggle('is-active', b.dataset.place === k); });
-            map.flyTo(PLACES[k].ll, k === 'mpeketoni' ? 13 : 14, { duration: 1.2 });
-            markers[k].openPopup();
-            reset.hidden = false;
-        }
-        buttons.forEach(function(b){ b.addEventListener('click', function(){ select(b.dataset.place); }); });
-        reset.addEventListener('click', function(){ map.closePopup(); map.flyToBounds(all, { duration: 1 }); reset.hidden = true; buttons.forEach(function(b){ b.classList.remove('is-active'); }); });
-        L.DomEvent.disableClickPropagation(reset);
-    }
-
-    if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { io.disconnect(); load(); } }); }, { rootMargin: '400px 0px' });
-        io.observe(box);
-    } else { load(); }
-})();
-
 /* ── Hero 12th Edition mini countdown ── */
 (function(){
     var card = document.getElementById('heroAnn');
@@ -998,85 +697,6 @@
         return true;
     }
     if (tick()) { var t = setInterval(function(){ if (!tick()) clearInterval(t); }, 1000); }
-})();
-
-/* ── Road to Lamu: countdown, background slideshow, timeline fill ── */
-(function(){
-    var root = document.getElementById('road-to-lamu');
-    if (!root) return;
-    var announced = new Date(root.dataset.announced).getTime();
-    var start = new Date(root.dataset.start).getTime();
-    var end = new Date(root.dataset.end).getTime();
-    var label = root.querySelector('[data-rtl-label]');
-    var progress = root.querySelector('[data-rtl-progress]');
-    var CIRC = 2 * Math.PI * 44;
-    var totalDays = Math.max(1, Math.ceil((start - announced) / 864e5));
-    var units = {};
-    ['days','hours','minutes','seconds'].forEach(function(u){
-        var el = root.querySelector('.rtl-unit[data-unit="' + u + '"]');
-        if (el) units[u] = { num: el.querySelector('.rtl-unit__num'), bar: el.querySelector('.rtl-ring__bar'), last: null };
-    });
-    function pad(n){ return n < 10 ? '0' + n : '' + n; }
-    function set(u, value, fraction){
-        var x = units[u]; if (!x) return;
-        var txt = u === 'days' ? String(value) : pad(value);
-        if (x.last !== txt) {
-            x.num.textContent = txt;
-            x.num.classList.remove('is-tick'); void x.num.offsetWidth; x.num.classList.add('is-tick');
-            x.last = txt;
-        }
-        x.bar.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, fraction)));
-    }
-    function tick(){
-        var now = Date.now();
-        if (now >= end) {
-            root.classList.add('is-over');
-            label.textContent = 'Thank you, Lamu! See you at the 13th Edition';
-            ['days','hours','minutes','seconds'].forEach(function(u){ set(u, 0, 1); });
-            progress.style.width = '100%';
-            return false;
-        }
-        var target = now >= start ? end : start;
-        if (now >= start) { root.classList.add('is-live'); label.textContent = 'The Games are live in Mpeketoni. Time remaining'; }
-        var diff = Math.max(0, target - now);
-        var d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
-        set('days', d, now >= start ? d / 10 : d / totalDays);
-        set('hours', h, h / 24);
-        set('minutes', m, m / 60);
-        set('seconds', s, s / 60);
-        var pct = now >= start ? 100 : Math.max(2, Math.min(100, (now - announced) / (start - announced) * 100));
-        progress.style.width = pct.toFixed(2) + '%';
-        return true;
-    }
-    if (tick()) { var timer = setInterval(function(){ if (!tick()) clearInterval(timer); }, 1000); }
-
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Background crossfade
-    var slides = root.querySelectorAll('.rtl-hero__slide');
-    if (slides.length > 1 && !reduce) {
-        var i = 0;
-        setInterval(function(){
-            slides[i].classList.remove('is-active');
-            i = (i + 1) % slides.length;
-            slides[i].classList.add('is-active');
-        }, 7000);
-    }
-
-    // Timeline fill: grows to the "now" stop when scrolled into view
-    var tl = root.querySelector('[data-rtl-timeline]');
-    var fill = root.querySelector('[data-rtl-fill]');
-    if (tl && fill) {
-        var stops = tl.querySelectorAll('.rtl-stop');
-        var nowIdx = 0;
-        stops.forEach(function(s, k){ if (s.classList.contains('is-now')) nowIdx = k; });
-        var target = stops.length > 1 ? (nowIdx / (stops.length - 1)) * 100 : 0;
-        if ('IntersectionObserver' in window && !reduce) {
-            new IntersectionObserver(function(entries, obs){
-                entries.forEach(function(e){ if (e.isIntersecting) { fill.style.width = target + '%'; obs.disconnect(); } });
-            }, { threshold: 0.3 }).observe(tl);
-        } else { fill.style.width = target + '%'; }
-    }
 })();
 
 /* ── Homepage video modal ─────────────────────────────────────── */

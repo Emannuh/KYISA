@@ -1,0 +1,66 @@
+{% load static %}
+    <!-- ── 1. Countdown hero ─────────────────────────────────────────── -->
+    <div class="rtl-hero">
+        <div class="rtl-hero__slides" aria-hidden="true">
+            {% for img in lamu_gallery %}
+            <div class="rtl-hero__slide{% if forloop.first %} is-active{% endif %}" style="background-image:url('{% static img.file %}');background-position:{{ img.focus }};"></div>
+            {% endfor %}
+        </div>
+        <div class="rtl-hero__shade" aria-hidden="true"></div>
+
+        <div class="rtl-sun" aria-hidden="true"></div>
+        <svg class="rtl-dhow" viewBox="0 0 120 90" aria-hidden="true">
+            <path d="M58 6 C 30 30, 22 52, 20 66 L 60 66 Z" fill="rgba(255,255,255,.92)"/>
+            <path d="M62 14 L 62 66 L 92 66 C 88 48, 78 30, 62 14 Z" fill="rgba(255,255,255,.75)"/>
+            <rect x="59" y="4" width="2.5" height="64" fill="#3b2a1a"/>
+            <path d="M8 68 L 112 68 C 104 82, 92 86, 60 86 C 30 86, 16 82, 8 68 Z" fill="#3b2a1a"/>
+        </svg>
+        <svg class="rtl-waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path class="rtl-wave rtl-wave--back"  d="M0,64 C240,112 480,16 720,56 C960,96 1200,24 1440,60 L1440,120 L0,120 Z"/>
+            <path class="rtl-wave rtl-wave--mid"   d="M0,80 C200,40 440,110 720,76 C1000,42 1220,104 1440,78 L1440,120 L0,120 Z"/>
+            <path class="rtl-wave rtl-wave--front" d="M0,96 C260,70 520,118 760,96 C1000,74 1220,112 1440,94 L1440,120 L0,120 Z"/>
+        </svg>
+
+        <div class="container rtl-hero__inner">
+            <p class="rtl-eyebrow"><span class="rtl-eyebrow__dot"></span> The Road to Lamu</p>
+            <{{ rtl_heading|default:"h2" }} class="rtl-title">
+                <span class="rtl-title__ed">12th Edition</span>
+                KYISA Games <em>Mpeketoni, Lamu County</em>
+            </{{ rtl_heading|default:"h2" }}>
+            <p class="rtl-meta">
+                <span><i class="bi bi-calendar-event"></i> 16th to 25th April 2027</span>
+                <span><i class="bi bi-geo-alt-fill"></i> Mpeketoni Town</span>
+            </p>
+
+            <div class="rtl-count" role="timer" aria-label="Countdown to the 12th Edition Games">
+                <p class="rtl-count__label" data-rtl-label>Countdown to opening day</p>
+                <div class="rtl-count__grid">
+                    <div class="rtl-unit" data-unit="days">
+                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
+                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Days</span>
+                    </div>
+                    <div class="rtl-unit" data-unit="hours">
+                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
+                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Hours</span>
+                    </div>
+                    <div class="rtl-unit" data-unit="minutes">
+                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
+                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Minutes</span>
+                    </div>
+                    <div class="rtl-unit" data-unit="seconds">
+                        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rtl-ring__track" cx="50" cy="50" r="44"/><circle class="rtl-ring__bar" cx="50" cy="50" r="44"/></svg>
+                        <span class="rtl-unit__num">--</span><span class="rtl-unit__lbl">Seconds</span>
+                    </div>
+                </div>
+                <div class="rtl-progress" aria-hidden="true">
+                    <div class="rtl-progress__track"><div class="rtl-progress__bar" data-rtl-progress><span class="rtl-progress__boat"><i class="bi bi-geo-alt-fill"></i></span></div></div>
+                    <div class="rtl-progress__ends"><span>Host announced</span><span>Kick-off in Mpeketoni</span></div>
+                </div>
+            </div>
+
+            <div class="rtl-ctas">
+                <a href="{% url 'county_admin_register' %}" class="rtl-btn rtl-btn--gold"><i class="bi bi-flag-fill"></i> Register your county</a>
+                <a href="{% url 'team_register' %}" class="rtl-btn rtl-btn--ghost"><i class="bi bi-people-fill"></i> Register a team</a>
+            </div>
+        </div>
+    </div>

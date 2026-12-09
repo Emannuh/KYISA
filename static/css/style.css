@@ -3810,5 +3810,74 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 @media (max-width: 768px) { .hero-ann { width: 100%; max-width: 400px; } }
 @media (prefers-reduced-motion: reduce) { .hero-ann, .hero-ann__shine, .hero-ann__dot { animation: none !important; } }
 
-/* Gold accent words on light backgrounds: darker gold for WCAG contrast (3.4:1 large text) */
-.mh-hero__title .text-gold { color: #c27c00; }
+
+/* ══ Home page: one section system (header, tags, backgrounds) ═══════════
+   Matches the Road to Lamu headings so the page reads as one design.
+   Tag colours: green (default), gold (highlight), red (Road to Lamu). */
+.kh-sec { background: #fff; padding: 4.5rem 0; }
+.kh-sec.kh-alt { background: #f7f4ee; }
+.kh-head { text-align: center; max-width: 680px; margin: 0 auto 2.4rem; }
+.kh-head--split { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; max-width: none; text-align: left; }
+.kh-head--split .kh-title { margin-bottom: 0; }
+.kh-tag {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .8rem; border-radius: 6px;
+    font-size: .75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+}
+.kh-tag--green { background: #e8f5e9; color: #1B5E20; }
+.kh-tag--gold { background: #fff3d6; color: #7a5200; }
+.kh-tag--onDark { background: rgba(249,168,37,.16); color: #FFD54F; border: 1px solid rgba(249,168,37,.35); }
+.kh-title {
+    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+    line-height: 1.15; letter-spacing: -.3px; color: #111; margin: .7rem 0 .6rem;
+}
+.kh-sub { color: #555; line-height: 1.7; margin: 0; }
+.kh-head--dark { padding: 1.5rem 0 .5rem; margin-bottom: 1.5rem; }
+.kh-head--dark .kh-title { color: #fff; }
+.kh-head--dark .kh-sub { color: rgba(255,255,255,.82); }
+.kn-section.kh-sec { padding: 4.5rem 0; }
+
+/* Road to Lamu: link from the home page to the full /lamu-2027/ page */
+.rtl-more {
+    display: flex; align-items: center; gap: 1.2rem; margin-top: 2.5rem; padding: 1.3rem 1.5rem;
+    border-radius: 18px; text-decoration: none; color: #fff;
+    background: linear-gradient(135deg, var(--rtl-ocean), #134d6e); border: 1px solid rgba(249,168,37,.4);
+    box-shadow: 0 14px 34px rgba(11,47,74,.18); transition: transform .25s, box-shadow .25s;
+}
+.rtl-more:hover { color: #fff; transform: translateY(-3px); box-shadow: 0 20px 44px rgba(11,47,74,.26); }
+.rtl-more__icon { flex: 0 0 auto; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: rgba(249,168,37,.18); color: var(--rtl-gold); font-size: 1.5rem; }
+.rtl-more__text { flex: 1; display: flex; flex-direction: column; gap: .2rem; }
+.rtl-more__text strong { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 800; }
+.rtl-more__text span { font-size: .9rem; color: rgba(255,255,255,.82); line-height: 1.5; }
+.rtl-more__cta { flex: 0 0 auto; padding: .65rem 1.1rem; border-radius: 10px; background: var(--rtl-gold); color: #1a1a1a; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.rtl-more__cta i { transition: transform .2s; }
+.rtl-more:hover .rtl-more__cta i { transform: translateX(4px); }
+@media (max-width: 768px) {
+    .rtl-more { flex-direction: column; align-items: flex-start; }
+    .rtl-more__cta { width: 100%; text-align: center; }
+}
+
+/* Standings rows */
+.st-row { border-bottom: 1px solid #eee; }
+.st-row.is-top { background: rgba(27,94,32,.05); }
+
+/* Knockout cards */
+.ko-card { flex: 1; min-width: 280px; max-width: 320px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 20px rgba(11,47,74,.07); transition: transform .25s, box-shadow .25s; }
+.ko-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(11,47,74,.13); }
+.ko-team { font-weight: 600; font-size: .9rem; color: #333; }
+.ko-score { font-weight: 800; font-size: 1.1rem; color: #333; font-variant-numeric: tabular-nums; }
+.ko-team.is-winner, .ko-score.is-winner { color: #1B5E20; font-weight: 800; }
+
+/* Gallery sub-headings */
+.media-highlights.kh-sec { padding: 4.5rem 0; }
+.media-highlights.kh-sec:not(.kh-alt) { background: #fff; }
+.mh-subtitle { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: #1a1a1a; margin: 0; display: flex; align-items: center; gap: .5rem; }
+.mh-subtitle i { color: #1B5E20; }
+
+/* Match centre: full width like every other section */
+.match-center { margin: 0; border-radius: 0; box-shadow: none; background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.match-center .mc-stats { border-radius: 0; padding: 2.5rem 0 2rem; }
+.mc-live-strip__title { color: #fff; font-size: 1rem; font-weight: 700; margin: 0; }
+@media (max-width: 768px) {
+    .kh-sec, .kn-section.kh-sec, .media-highlights.kh-sec { padding: 3rem 0; }
+    .kh-head { margin-bottom: 1.6rem; }
+}

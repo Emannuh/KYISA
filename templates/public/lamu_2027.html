@@ -1,0 +1,170 @@
+{% extends "public/base.html" %}
+{% load static assets %}
+
+{% block title %}Road to Lamu: 12th Edition{% endblock %}
+{% block meta_description %}The 12th Edition KYISA Games, Mpeketoni, Lamu County, 16th to 25th April 2027. Registration, milestones, travel routes, a map of Lamu County and past hosts and champions.{% endblock %}
+{% block canonical_url %}https://kyisa.org/lamu-2027/{% endblock %}
+{% block og_title %}Road to Lamu: 12th Edition KYISA Games{% endblock %}
+{% block og_description %}Mpeketoni, Lamu County, 16th to 25th April 2027. Everything counties need for the journey to the 12th Edition.{% endblock %}
+{% block og_url %}https://kyisa.org/lamu-2027/{% endblock %}
+
+{% block content %}
+<section class="rtl" id="road-to-lamu"
+         data-announced="{{ rtl_dates.announced }}"
+         data-start="{{ rtl_dates.start }}"
+         data-end="{{ rtl_dates.end }}">
+
+{% include "public/partials/rtl_hero.html" with rtl_heading="h1" %}
+
+    <div class="container rtl-body">
+{% include "public/partials/rtl_call.html" with rtl_sub="h2" %}
+
+        <!-- ── 3. The journey to Mpeketoni ───────────────────────────── -->
+        <div class="rtl-journey">
+            <div class="rtl-sechead reveal">
+                <span class="rtl-tag rtl-tag--green">Your journey</span>
+                <h2 class="rtl-h3">From your county to the Lamu coast</h2>
+                <p class="rtl-lead">Every milestone on the way to the 12th Edition, and how delegations get to Mpeketoni.</p>
+            </div>
+
+            <div class="rtl-timeline" data-rtl-timeline>
+                <div class="rtl-timeline__line"><div class="rtl-timeline__fill" data-rtl-fill></div></div>
+                <div class="rtl-stop is-done reveal">
+                    <div class="rtl-stop__dot"><i class="bi bi-megaphone-fill"></i></div>
+                    <div class="rtl-stop__card"><span class="rtl-stop__when">December 2026</span><strong>Host county announced</strong><p>Mpeketoni, Lamu County confirmed as host of the 12th Edition.</p></div>
+                </div>
+                <div class="rtl-stop is-now reveal" style="--delay:80ms;">
+                    <div class="rtl-stop__dot"><i class="bi bi-pencil-square"></i></div>
+                    <div class="rtl-stop__card"><span class="rtl-stop__when">Open now</span><strong>County and team registration</strong><p>Counties register, then add their teams and players.</p></div>
+                </div>
+                <div class="rtl-stop reveal" style="--delay:160ms;">
+                    <div class="rtl-stop__dot"><i class="bi bi-patch-check-fill"></i></div>
+                    <div class="rtl-stop__card"><span class="rtl-stop__when">Date to be announced</span><strong>Verification and approval</strong><p>Player eligibility checks and delegation confirmation.</p></div>
+                </div>
+                <div class="rtl-stop reveal" style="--delay:240ms;">
+                    <div class="rtl-stop__dot"><i class="bi bi-bus-front-fill"></i></div>
+                    <div class="rtl-stop__card"><span class="rtl-stop__when">April 2027</span><strong>Arrival and accreditation</strong><p>Delegations travel to Mpeketoni and collect accreditation.</p></div>
+                </div>
+                <div class="rtl-stop reveal" style="--delay:320ms;">
+                    <div class="rtl-stop__dot"><i class="bi bi-fire"></i></div>
+                    <div class="rtl-stop__card"><span class="rtl-stop__when">16th April 2027</span><strong>Opening day</strong><p>The 12th Edition Games begin in Mpeketoni Town.</p></div>
+                </div>
+                <div class="rtl-stop reveal" style="--delay:400ms;">
+                    <div class="rtl-stop__dot"><i class="bi bi-trophy-fill"></i></div>
+                    <div class="rtl-stop__card"><span class="rtl-stop__when">25th April 2027</span><strong>Finals and closing</strong><p>Champions crowned on the Lamu coast.</p></div>
+                </div>
+            </div>
+
+            <div class="rtl-routes">
+                <div class="rtl-route reveal">
+                    <div class="rtl-route__head"><i class="bi bi-signpost-split-fill"></i><strong>By road</strong></div>
+                    <div class="rtl-route__path">
+                        <span>Mombasa</span><i class="bi bi-chevron-right"></i><span>Malindi</span><i class="bi bi-chevron-right"></i><span>Garsen</span><i class="bi bi-chevron-right"></i><span>Witu</span><i class="bi bi-chevron-right"></i><span class="is-dest">Mpeketoni</span>
+                    </div>
+                    <p>The main route for county buses travelling up the coast.</p>
+                </div>
+                <div class="rtl-route reveal" style="--delay:100ms;">
+                    <div class="rtl-route__head"><i class="bi bi-airplane-fill"></i><strong>By air and sea</strong></div>
+                    <div class="rtl-route__path">
+                        <span>Manda Airport</span><i class="bi bi-chevron-right"></i><span>Boat to Mokowe</span><i class="bi bi-chevron-right"></i><span class="is-dest">Mpeketoni</span>
+                    </div>
+                    <p>For officials and guests flying in to Lamu.</p>
+                </div>
+            </div>
+
+            <!-- Lamu County map (Leaflet + OpenStreetMap, lazy-loaded) -->
+            <div class="rtl-map reveal">
+                <div class="rtl-map__canvas" id="lamuMap" role="region" aria-label="Map of Lamu County showing Mpeketoni and nearby places">
+                    <div class="rtl-map__loading"><i class="bi bi-map"></i> Loading map of Lamu County</div>
+                    <button type="button" class="rtl-map__reset" data-map-reset hidden><i class="bi bi-arrows-angle-contract"></i> Show all</button>
+                </div>
+                <aside class="rtl-map__panel">
+                    <span class="rtl-map__eyebrow"><i class="bi bi-compass"></i> Host region</span>
+                    <h4 class="rtl-map__title">Lamu County at a glance</h4>
+                    <p class="rtl-map__sub">Tap a place to fly to it on the map.</p>
+                    <ul class="rtl-map__list">
+                        <li><button type="button" data-place="mpeketoni" class="is-venue"><span class="rtl-map__pin rtl-map__pin--venue"><i class="bi bi-star-fill"></i></span><span><strong>Mpeketoni</strong><small>Host town · 12th Edition venue</small></span></button></li>
+                        <li><button type="button" data-place="witu"><span class="rtl-map__pin"><i class="bi bi-signpost-2-fill"></i></span><span><strong>Witu</strong><small>On the road route from Garsen</small></span></button></li>
+                        <li><button type="button" data-place="mokowe"><span class="rtl-map__pin"><i class="bi bi-water"></i></span><span><strong>Mokowe</strong><small>Mainland jetty for boats from Lamu</small></span></button></li>
+                        <li><button type="button" data-place="manda"><span class="rtl-map__pin"><i class="bi bi-airplane-fill"></i></span><span><strong>Manda Airport</strong><small>Flights into Lamu</small></span></button></li>
+                        <li><button type="button" data-place="lamu"><span class="rtl-map__pin"><i class="bi bi-bank2"></i></span><span><strong>Lamu Old Town</strong><small>UNESCO World Heritage Site</small></span></button></li>
+                        <li><button type="button" data-place="shela"><span class="rtl-map__pin"><i class="bi bi-umbrella-fill"></i></span><span><strong>Shela</strong><small>Beach village on Lamu Island</small></span></button></li>
+                    </ul>
+                    <a class="rtl-map__ext" href="https://www.openstreetmap.org/?mlat=-2.3833&amp;mlon=40.7000#map=12/-2.3833/40.7000" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Open Mpeketoni in full map</a>
+                </aside>
+            </div>
+            <p class="rtl-note rtl-note--center"><i class="bi bi-info-circle"></i> Official travel and accommodation guidance for delegations will be shared by the organising committee.</p>
+        </div>
+
+        <!-- ── 4. Hosts and champions ───────────────────────────────── -->
+        {% if kyisa_editions %}
+        <div class="rtl-hall">
+            <div class="rtl-sechead reveal">
+                <span class="rtl-tag rtl-tag--green">The road so far</span>
+                <h2 class="rtl-h3">Hosts and champions</h2>
+                <p class="rtl-lead">Every edition of the KYISA Games, the counties that hosted them, and the counties that took the overall crown.</p>
+            </div>
+            <div class="rtl-hall__grid">
+                {% for ed in kyisa_editions %}
+                <article class="rtl-ed{% if ed.upcoming %} is-next{% endif %}{% if not ed.host %} is-tbc{% endif %} reveal" style="--delay:{{ forloop.counter0 }}0ms;">
+                    <div class="rtl-ed__top">
+                        <span class="rtl-ed__num">{{ ed.edition }}<sup>{% if ed.edition == 1 %}st{% elif ed.edition == 2 %}nd{% elif ed.edition == 3 %}rd{% else %}th{% endif %}</sup></span>
+                        <span class="rtl-ed__year">{% if ed.upcoming %}Next{% elif ed.year %}{{ ed.year }}{% else %}Edition{% endif %}</span>
+                    </div>
+                    <div class="rtl-ed__row">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <div><small>Host</small><strong{% if not ed.host %} class="is-tbc"{% endif %}>{{ ed.host|default:"To be confirmed" }}</strong>{% if ed.venue %}<em>{{ ed.venue }}</em>{% endif %}</div>
+                    </div>
+                    <div class="rtl-ed__row rtl-ed__row--champ">
+                        <i class="bi bi-trophy-fill"></i>
+                        <div><small>Overall champion</small>
+                            {% if ed.upcoming %}<strong>Could it be your county?</strong>
+                            {% else %}<strong{% if not ed.champion %} class="is-tbc"{% endif %}>{{ ed.champion|default:"To be confirmed" }}</strong>{% endif %}
+                            {% if ed.note %}<em>{{ ed.note }}</em>{% endif %}
+                        </div>
+                    </div>
+                    {% if ed.upcoming %}<a href="{% url 'county_admin_register' %}" class="rtl-ed__cta">Register to compete <i class="bi bi-arrow-right"></i></a>{% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ── 5. Discover Lamu ──────────────────────────────────────── -->
+        {% if lamu_gallery %}
+        <div class="rtl-discover">
+            <div class="rtl-sechead reveal">
+                <span class="rtl-tag rtl-tag--green">Discover Lamu</span>
+                <h2 class="rtl-h3">Where the games meet the Swahili coast</h2>
+                <p class="rtl-lead">Lamu Old Town is a UNESCO World Heritage Site and one of the oldest living Swahili settlements in East Africa. Here is a taste of what awaits.</p>
+            </div>
+            <div class="rtl-mosaic">
+                {% for img in lamu_gallery %}
+                <figure class="rtl-tile rtl-tile--{{ forloop.counter }} reveal" style="--delay:{{ forloop.counter0 }}00ms;">
+                    <img src="{% static img.file %}" alt="{{ img.caption }}" loading="lazy" style="object-position:{{ img.focus }};">
+                    <figcaption>{{ img.caption }}</figcaption>
+                </figure>
+                {% endfor %}
+            </div>
+            <p class="rtl-credits">Photos via Wikimedia Commons:
+                {% for img in lamu_gallery %}<a href="{{ img.source }}" target="_blank" rel="noopener">{{ img.caption }}</a> by {{ img.author }} ({{ img.license }}){% if not forloop.last %}; {% endif %}{% endfor %}.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% asset 'js/road-to-lamu.js' %}" defer></script>
+<script>
+(function(){
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in-view'); }); return; }
+    var obs = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function(el){ obs.observe(el); });
+})();
+</script>
+{% endblock %}

@@ -310,6 +310,7 @@ def sitemap_xml(request):
     urls = [
         ("https://kyisa.org/", "daily", "1.0", today),
         ("https://kyisa.org/about/", "monthly", "0.8", None),
+        ("https://kyisa.org/lamu-2027/", "weekly", "0.9", None),
         ("https://kyisa.org/leadership/", "monthly", "0.7", None),
         ("https://kyisa.org/competitions/public/", "daily", "0.9", today),
         ("https://kyisa.org/results/", "daily", "0.9", today),
@@ -384,6 +385,23 @@ KYISA_EDITIONS = [
     {"edition": 2,  "year": None, "host": "Kwale County", "venue": None, "champion": None, "note": None},
     {"edition": 1,  "year": None, "host": None, "venue": None, "champion": None, "note": None},
 ]
+
+# 12th Edition dates (East Africa Time). Drive both countdowns and the progress bar.
+TWELFTH_EDITION = {
+    "announced": "2026-12-01T00:00:00+03:00",
+    "start": "2027-04-16T00:00:00+03:00",
+    "end": "2027-04-25T23:59:59+03:00",
+}
+
+
+def road_to_lamu_view(request):
+    """Public page for the 12th Edition: registration, journey, map, past editions, gallery."""
+    return render(request, 'public/lamu_2027.html', {
+        'active_page': 'road_to_lamu',
+        'rtl_dates': TWELFTH_EDITION,
+        'lamu_gallery': LAMU_GALLERY,
+        'kyisa_editions': KYISA_EDITIONS,
+    })
 
 
 def home_view(request):
@@ -514,7 +532,7 @@ def home_view(request):
         'recent_finals': recent_finals,
         'latest_articles': latest_articles,
         'lamu_gallery': LAMU_GALLERY,
-        'kyisa_editions': KYISA_EDITIONS,
+        'rtl_dates': TWELFTH_EDITION,
         'latest_albums': latest_albums,
         'latest_videos': latest_videos,
         'standings_data': standings_data,

@@ -1,0 +1,24 @@
+{% load static %}
+        <!-- ── 2. Call for registration ──────────────────────────────── -->
+        <div class="rtl-call reveal">
+            <a href="{% static 'img/kyisa_12th_edition_host.jpg' %}" class="rtl-call__poster" target="_blank" rel="noopener">
+                <img src="{% static 'img/kyisa_12th_edition_host.jpg' %}" alt="Official KYISA poster: 12th Edition Games host county Mpeketoni, Lamu County, 16th to 25th April 2027" loading="lazy">
+                <span class="rtl-call__zoom"><i class="bi bi-arrows-fullscreen"></i> View poster</span>
+            </a>
+            <div class="rtl-call__body">
+                <span class="rtl-tag">Call for registration</span>
+                <{{ rtl_sub|default:"h3" }} class="rtl-h3">Counties, the coast is calling.</{{ rtl_sub|default:"h3" }}>
+                <p class="rtl-lead">Registration for the 12th Edition of the Kenya Youth Inter-County Sports Games is open. Every county is invited to bring its best young athletes to Mpeketoni, Lamu County, from 16th to 25th April 2027.</p>
+                <ol class="rtl-steps">
+                    <li><span>1</span><div><strong>Register your county</strong>Your county sports officer creates the county admin account.</div></li>
+                    <li><span>2</span><div><strong>Register your teams</strong>Add each team and its players for the disciplines you are entering.</div></li>
+                    <li><span>3</span><div><strong>Verification and approval</strong>KYISA verifies players and confirms your delegation.</div></li>
+                    <li><span>4</span><div><strong>Travel to Mpeketoni</strong>Arrive, get accredited and compete.</div></li>
+                </ol>
+                <div class="rtl-call__ctas">
+                    <a href="{% url 'county_admin_register' %}" class="rtl-btn rtl-btn--green"><i class="bi bi-flag-fill"></i> Register your county</a>
+                    <a href="{% url 'team_register' %}" class="rtl-btn rtl-btn--outline"><i class="bi bi-people-fill"></i> Register a team</a>
+                </div>
+                <p class="rtl-note"><i class="bi bi-info-circle"></i> Registration deadlines and accreditation dates will be announced by the KYISA National Executive Committee.</p>
+            </div>
+        </div>

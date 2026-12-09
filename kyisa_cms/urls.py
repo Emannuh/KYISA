@@ -55,7 +55,7 @@ from news_media.portal_views import (
 
 from .web_views import (
     # Public website
-    home_view, about_view, leadership_view, public_competitions_view,
+    home_view, road_to_lamu_view, about_view, leadership_view, public_competitions_view,
     public_competition_detail_view, public_results_view,
     public_statistics_view, public_competition_standings_view,
     contact_view,
@@ -199,6 +199,7 @@ urlpatterns = [
 
     # ── PUBLIC WEBSITE ────────────────────────────────────────────────────────
     path("",                              home_view,                      name="home"),
+    path("lamu-2027/",                    road_to_lamu_view,              name="road_to_lamu"),
     path("about/",                        about_view,                     name="about"),
     path("leadership/",                   leadership_view,                name="leadership"),
     path("competitions/public/",          public_competitions_view,       name="public_competitions"),
