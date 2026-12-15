@@ -41,17 +41,17 @@
                     <span class="hero-line hero-line--alt hero-line--alt-2">Intercounty Sports</span>
                     <span class="hero-line hero-line--alt hero-line--alt-3">Association <span class="hero-line--accent">(KYISA)</span></span>
                 </h1>
-                <p class="hero-tagline anim-up s-73b1d3d">THE HOME OF KENYAN YOUTH SPORTS</p>
+                <p class="hero-tagline anim-up s-73b1d3d">The home of Kenyan youth sports</p>
                 <p class="hero-quote anim-up s-f6dc528">
                     &ldquo;Let me win. But if I cannot win, let me be brave in the attempt.&rdquo;
                     <span class="hero-quote__by">Special Olympics athlete oath</span>
                 </p>
                 <div class="hero-actions anim-up s-c24edfe">
                     <a href="{% url 'public_competitions' %}" class="btn btn--gold btn--lg">
-                        View Competitions
+                        View competitions
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </a>
-                    <a href="{% url 'about' %}" class="btn btn--outline-light btn--lg">Learn More</a>
+                    <a href="{% url 'about' %}" class="btn btn--outline-light btn--lg">Learn more</a>
                 </div>
             </div>
 
@@ -107,7 +107,7 @@
                                 <span class="s-7134acb"></span>
                                 <span class="s-5089777">Live</span>
                             </div>
-                            <span class="s-547569b">Match Center</span>
+                            <span class="s-547569b">Match centre</span>
                         </div>
 
                         <div class="live-hero-matches">
@@ -153,7 +153,7 @@
                         <!-- Finals / latest results per competition -->
                         <div class="s-be63f39">
                             <i class="bi bi-trophy-fill s-3f41178"></i>
-                            <span class="s-a4daf52">Final Results</span>
+                            <span class="s-a4daf52">Final results</span>
                         </div>
 
                         <div class="s-2abadb3">
@@ -206,11 +206,11 @@
                             <a href="#fixtures" class="s-74226c3">
                                 {% if live_matches %}
                                 <span class="s-1f589cb"></span>
-                                View All Live →
+                                View all live <i class="bi bi-arrow-right"></i>
                                 {% elif recent_finals %}
-                                View All Results →
+                                View all results <i class="bi bi-arrow-right"></i>
                                 {% else %}
-                                View Fixtures →
+                                View fixtures <i class="bi bi-arrow-right"></i>
                                 {% endif %}
                             </a>
                         </div>
@@ -275,7 +275,7 @@
                     <h3 class="kn-card__title">{{ article.title }}</h3>
                     <div class="kn-card__date">
                         <span class="kn-card__dot"></span>
-                        {{ article.published_at|date:"F j, Y" }}
+                        {{ article.published_at|date:"j F Y" }}
                     </div>
                     <p class="kn-card__excerpt">{% if article.excerpt %}{{ article.excerpt|truncatewords:22 }}{% else %}{{ article.content|striptags|truncatewords:22 }}{% endif %}</p>
                 </div>
@@ -451,7 +451,7 @@
                     <div class="mh-album-card__body">
                         <h4 class="mh-album-card__title">{{ album.title }}</h4>
                         {% if album.event_date %}
-                        <span class="mh-album-card__date"><i class="bi bi-calendar3"></i> {{ album.event_date|date:"M d, Y" }}</span>
+                        <span class="mh-album-card__date"><i class="bi bi-calendar3"></i> {{ album.event_date|date:"j M Y" }}</span>
                         {% endif %}
                     </div>
                 </a>
@@ -513,7 +513,7 @@
 {% endif %}
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     MATCH CENTER FIXTURES + STATS + RESULTS
+     MATCH CENTRE: FIXTURES, STATS AND RESULTS
      ══════════════════════════════════════════════════════════════════════════ -->
 <section class="match-center" id="fixtures">
     <!-- Results & Statistics strip -->

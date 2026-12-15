@@ -375,7 +375,7 @@ KYISA_EDITIONS = [
     {"edition": 12, "year": 2027, "host": "Lamu County", "venue": "Mpeketoni", "champion": None, "note": "16th to 25th April 2027", "upcoming": True},
     {"edition": 11, "year": 2026, "host": "Laikipia County", "venue": None, "champion": "Makueni County", "note": None},
     {"edition": 10, "year": 2025, "host": "Homa Bay County", "venue": None, "champion": "Homa Bay and Makueni", "note": "Joint champions"},
-    {"edition": 9,  "year": 2024, "host": None, "venue": None, "champion": None, "note": None},
+    {"edition": 9,  "year": 2024, "host": "Kilifi County", "venue": None, "champion": None, "note": None},
     {"edition": 8,  "year": 2023, "host": "Tharaka Nithi County", "venue": None, "champion": None, "note": None},
     {"edition": 7,  "year": 2022, "host": "Kajiado County", "venue": "Ongata Rongai", "champion": None, "note": None},
     {"edition": 6,  "year": 2019, "host": "Busia County", "venue": None, "champion": None, "note": None},
@@ -383,7 +383,7 @@ KYISA_EDITIONS = [
     {"edition": 4,  "year": None, "host": None, "venue": None, "champion": None, "note": None},
     {"edition": 3,  "year": None, "host": None, "venue": None, "champion": None, "note": None},
     {"edition": 2,  "year": None, "host": "Kwale County", "venue": None, "champion": None, "note": None},
-    {"edition": 1,  "year": None, "host": None, "venue": None, "champion": None, "note": None},
+    {"edition": 1,  "year": None, "host": "Laikipia County", "venue": None, "champion": None, "note": None},
 ]
 
 # 12th Edition dates (East Africa Time). Drive both countdowns and the progress bar.

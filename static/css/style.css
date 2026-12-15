@@ -3881,3 +3881,9 @@ textarea.form-control { resize: vertical; min-height: 90px; }
     .kh-sec, .kn-section.kh-sec, .media-highlights.kh-sec { padding: 3rem 0; }
     .kh-head { margin-bottom: 1.6rem; }
 }
+
+/* Home polish: one button size, label shape and card shape across the page */
+.hero-actions .btn--lg { font-size: 1rem; font-weight: 700; border-radius: 12px; }
+.mc-badge { border-radius: 6px; }
+.kn-card { border-radius: 16px; box-shadow: 0 6px 20px rgba(11,47,74,.07); }
+.kn-card__img { border-radius: 16px 16px 0 0; }
