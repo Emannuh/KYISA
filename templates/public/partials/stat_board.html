@@ -1,0 +1,56 @@
+{# One leaderboard. Expects: rows, kind (goals|assists|clean|cards), title, icon, tone, empty; selected_competition from the page. #}
+<section class="st-board st-board--{{ tone }} reveal" aria-label="{{ title }}">
+    <header class="st-board__head">
+        <span class="st-board__icon"><i class="bi {{ icon }}"></i></span>
+        <h3>{{ title }}</h3>
+    </header>
+    {% if rows %}
+    {% if kind != "cards" %}{% with top=rows.0 %}
+    <div class="st-lead">
+        <span class="st-lead__rank">1</span>
+        <div class="st-lead__who">
+            <strong>{{ top.player.first_name }} {{ top.player.last_name }}</strong>
+            <span>{{ top.team.name }}{% if not selected_competition %} · {{ top.competition.name }}{% endif %}</span>
+        </div>
+        <div class="st-lead__num">
+            {% if kind == "goals" %}<strong>{{ top.goals }}</strong><span>goal{{ top.goals|pluralize }}</span>
+            {% elif kind == "assists" %}<strong>{{ top.assists }}</strong><span>assist{{ top.assists|pluralize }}</span>
+            {% elif kind == "clean" %}<strong>{{ top.clean_sheets }}</strong><span>clean sheet{{ top.clean_sheets|pluralize }}</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endwith %}{% endif %}
+    {% if kind == "cards" or rows|length > 1 %}
+    <div class="st-table-wrap">
+        <table class="st-table">
+            <thead>
+                <tr>
+                    <th scope="col" class="st-rank">#</th>
+                    <th scope="col">{% if kind == "clean" %}Goalkeeper{% else %}Player{% endif %}</th>
+                    {% if kind == "cards" %}<th scope="col" class="num"><i class="st-card st-card--y" title="Yellow cards"></i><span class="st-sr">Yellow</span></th><th scope="col" class="num"><i class="st-card st-card--r" title="Red cards"></i><span class="st-sr">Red</span></th>
+                    {% else %}<th scope="col" class="num" title="Appearances">Apps</th>
+                    {% if kind == "goals" %}<th scope="col" class="num is-key">G</th><th scope="col" class="num">A</th>
+                    {% elif kind == "assists" %}<th scope="col" class="num is-key">A</th><th scope="col" class="num">G</th>
+                    {% else %}<th scope="col" class="num is-key" title="Clean sheets">CS</th><th scope="col" class="num" title="Goals conceded">GC</th>{% endif %}{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in rows %}{% if kind == "cards" or not forloop.first %}
+                <tr>
+                    <td class="st-rank"><span class="st-pos{% if kind != 'cards' and forloop.counter <= 3 %} is-podium{% endif %}">{{ forloop.counter }}</span></td>
+                    <td><strong>{{ s.player.first_name }} {{ s.player.last_name }}</strong><small>{{ s.team.name }}{% if not selected_competition %} · {{ s.competition.name }}{% endif %}</small></td>
+                    {% if kind == "cards" %}<td class="num">{{ s.yellow_cards }}</td><td class="num">{{ s.red_cards }}</td>
+                    {% else %}<td class="num">{{ s.matches_played }}</td>
+                    {% if kind == "goals" %}<td class="num is-key">{{ s.goals }}</td><td class="num">{{ s.assists }}</td>
+                    {% elif kind == "assists" %}<td class="num is-key">{{ s.assists }}</td><td class="num">{{ s.goals }}</td>
+                    {% else %}<td class="num is-key">{{ s.clean_sheets }}</td><td class="num">{{ s.goals_conceded }}</td>{% endif %}{% endif %}
+                </tr>
+                {% endif %}{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="st-board__empty"><i class="bi {{ icon }}"></i><span>{{ empty }}</span></div>
+    {% endif %}
+</section>

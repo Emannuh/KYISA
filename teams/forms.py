@@ -276,7 +276,7 @@ class PlayerRegistrationForm(forms.ModelForm):
 # ══════════════════════════════════════════════════════════════════════════════
 
 class CountyAdminRegistrationForm(forms.Form):
-    """Public county registration for KYISA 11th Edition."""
+    """Public county registration for the current KYISA edition."""
     first_name = forms.CharField(
         max_length=100,
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'First name'}),

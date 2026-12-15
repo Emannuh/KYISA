@@ -8,13 +8,10 @@
 {% block og_title %}KYISA Statistics{% endblock %}
 {% block og_url %}https://kyisa.org/results/statistics/{% endblock %}
 
-{% block extra_css %}
-{% endblock %}
-
 {% block content %}
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     PAGE HERO DARK CINEMATIC
+     PAGE HERO
      ══════════════════════════════════════════════════════════════════════════ -->
 <section class="page-hero">
     <div class="page-hero__bg">
@@ -22,10 +19,12 @@
     </div>
     <div class="container page-hero__inner">
         <span class="page-hero__badge reveal"><i class="bi bi-bar-chart-line"></i> Statistics</span>
-        <h1 class="page-hero__title reveal">Player <span class="text-gold">Statistics</span></h1>
-        <p class="page-hero__sub reveal">Top scorers, assist leaders, and disciplinary records automatically updated</p>
+        <h1 class="page-hero__title reveal">Player <span class="text-gold">statistics</span></h1>
+        <p class="page-hero__sub reveal">Top scorers, assists, clean sheets and discipline, updated as match reports are approved.</p>
         <div class="page-hero__breadcrumb reveal">
             <a href="{% url 'home' %}">Home</a>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            <a href="{% url 'public_results' %}">Results</a>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
             <span>Statistics</span>
         </div>
@@ -33,210 +32,59 @@
     <div class="kenya-stripe s-4a0e33c"></div>
 </section>
 
-<!-- ── NAVIGATION TABS ────────────────────────────────────────────────────── -->
-<section class="section s-ffb2567">
-    <div class="container">
-        <div class="results-nav">
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SWITCHER AND COMPETITION PICKER
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="rs-bar">
+    <div class="container rs-bar__row">
+        <nav class="rs-switch" aria-label="Results sections">
             <a href="{% url 'public_results' %}"><i class="bi bi-trophy"></i> Results</a>
-            <a href="{% url 'public_statistics' %}" class="active"><i class="bi bi-bar-chart-line"></i> Statistics</a>
-        </div>
-    </div>
-</section>
-
-<!-- ── FILTER ─────────────────────────────────────────────────────────────── -->
-<section class="section s-a21eed3">
-    <div class="container">
-        <form class="filter-bar" method="get">
-            <label for="competition"><i class="bi bi-funnel"></i> Filter by Competition:</label>
-            <select name="competition" id="competition" onchange="this.form.submit()">
-                <option value="">All Competitions</option>
+            <a href="{% url 'public_statistics' %}" class="is-active" aria-current="page"><i class="bi bi-bar-chart-line"></i> Statistics</a>
+        </nav>
+        <form method="get" class="cp-select rs-picker">
+            <i class="bi bi-funnel" aria-hidden="true"></i>
+            <select name="competition" aria-label="Choose a competition" onchange="this.form.submit()">
+                <option value="">All competitions</option>
                 {% for comp in competitions %}
-                <option value="{{ comp.pk }}" {% if selected_competition and selected_competition.pk == comp.pk %}selected{% endif %}>
-                    {{ comp.name }} ({{ comp.get_status_display }})
-                </option>
+                <option value="{{ comp.pk }}"{% if selected_competition and selected_competition.pk == comp.pk %} selected{% endif %}>{{ comp.name }}</option>
                 {% endfor %}
             </select>
+            <noscript><button type="submit" class="kn-all-btn">Show</button></noscript>
         </form>
     </div>
 </section>
 
-<!-- ── SUMMARY STATS ──────────────────────────────────────────────────────── -->
-<section class="section s-be7ab91">
+<section class="kh-sec kh-alt">
     <div class="container">
-        {% if selected_competition %}
-        <div class="s-c97f4c6">
-            <h2 class="s-218ebb1">{{ selected_competition.name }}</h2>
-            <p class="s-c9be501">{{ selected_competition.get_sport_type_display }} &middot; {{ selected_competition.get_age_group_display }} &middot; {{ selected_competition.get_status_display }}</p>
-        </div>
-        {% endif %}
-
-        <div class="summary-row">
-            <div class="summary-stat ss-green">
-                <div class="num">{{ total_goals }}</div>
-                <div class="lbl">Total Goals</div>
-            </div>
-            <div class="summary-stat ss-blue">
-                <div class="num">{{ total_matches }}</div>
-                <div class="lbl">Completed Matches</div>
-            </div>
-            <div class="summary-stat ss-amber">
-                <div class="num">{{ total_yellows }}</div>
-                <div class="lbl">Yellow Cards</div>
-            </div>
-            <div class="summary-stat ss-red">
-                <div class="num">{{ total_reds }}</div>
-                <div class="lbl">Red Cards</div>
-            </div>
+        <div class="kh-head reveal">
+            {% if selected_competition %}
+            <span class="kh-tag kh-tag--green"><i class="bi bi-trophy"></i> {{ selected_competition.get_sport_type_display }}</span>
+            <h2 class="kh-title">{{ selected_competition.name }}</h2>
+            <p class="kh-sub">{{ selected_competition.get_age_group_display }} · {{ selected_competition.get_status_display }} · <a href="{% url 'public_competition_standings' pk=selected_competition.pk %}">Standings</a> · <a href="{% url 'public_statistics' %}">All competitions</a></p>
+            {% else %}
+            <span class="kh-tag kh-tag--green"><i class="bi bi-graph-up"></i> Season overview</span>
+            <h2 class="kh-title">All competitions</h2>
+            <p class="kh-sub">Leaders across every active and completed KYISA competition. Choose a competition above to narrow it down.</p>
+            {% endif %}
         </div>
 
-        <!-- ── LEADERBOARDS ───────────────────────────────────────────────── -->
-        <div class="stats-grid">
-            <!-- TOP SCORERS -->
-            <div class="leaderboard">
-                <div class="lb-head green"><i class="bi bi-bullseye"></i> Top Scorers</div>
-                {% if top_scorers %}
-                <table class="lb-table">
-                    <thead>
-                        <tr>
-                            <th>Player</th>
-                            <th>Team</th>
-                            {% if not selected_competition %}<th>Comp</th>{% endif %}
-                            <th>Apps</th>
-                            <th>G</th>
-                            <th>A</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for s in top_scorers %}
-                        <tr>
-                            <td>
-                                <span class="rank-badge {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% else %}rank-other{% endif %}">{{ forloop.counter }}</span>
-                                <span class="player-name">{{ s.player.first_name }} {{ s.player.last_name }}</span>
-                            </td>
-                            <td class="player-team">{{ s.team.name|truncatechars:18 }}</td>
-                            {% if not selected_competition %}<td><span class="comp-tag">{{ s.competition.name|truncatechars:15 }}</span></td>{% endif %}
-                            <td>{{ s.matches_played }}</td>
-                            <td class="stat-highlight s-a24cb3b">{{ s.goals }}</td>
-                            <td>{{ s.assists }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                {% else %}
-                <div class="lb-empty"><i class="bi bi-bullseye"></i><br>No goals recorded yet</div>
-                {% endif %}
-            </div>
-
-            <!-- TOP ASSISTERS -->
-            <div class="leaderboard">
-                <div class="lb-head blue"><i class="bi bi-hand-thumbs-up"></i> Assist Leaders</div>
-                {% if top_assisters %}
-                <table class="lb-table">
-                    <thead>
-                        <tr>
-                            <th>Player</th>
-                            <th>Team</th>
-                            {% if not selected_competition %}<th>Comp</th>{% endif %}
-                            <th>Apps</th>
-                            <th>A</th>
-                            <th>G</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for s in top_assisters %}
-                        <tr>
-                            <td>
-                                <span class="rank-badge {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% else %}rank-other{% endif %}">{{ forloop.counter }}</span>
-                                <span class="player-name">{{ s.player.first_name }} {{ s.player.last_name }}</span>
-                            </td>
-                            <td class="player-team">{{ s.team.name|truncatechars:18 }}</td>
-                            {% if not selected_competition %}<td><span class="comp-tag">{{ s.competition.name|truncatechars:15 }}</span></td>{% endif %}
-                            <td>{{ s.matches_played }}</td>
-                            <td class="stat-highlight s-06bcaaa">{{ s.assists }}</td>
-                            <td>{{ s.goals }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                {% else %}
-                <div class="lb-empty"><i class="bi bi-hand-thumbs-up"></i><br>No assists recorded yet</div>
-                {% endif %}
-            </div>
-
-            <!-- DISCIPLINARY -->
-            <div class="leaderboard">
-                <div class="lb-head amber"><i class="bi bi-card-heading"></i> Disciplinary</div>
-                {% if disciplinary %}
-                <table class="lb-table">
-                    <thead>
-                        <tr>
-                            <th>Player</th>
-                            <th>Team</th>
-                            {% if not selected_competition %}<th>Comp</th>{% endif %}
-                            <th><i class="bi bi-square-fill s-81bad8b"></i> Y</th>
-                            <th><i class="bi bi-square-fill s-fed1d8d"></i> R</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for s in disciplinary %}
-                        <tr>
-                            <td>
-                                <span class="rank-badge rank-other">{{ forloop.counter }}</span>
-                                <span class="player-name">{{ s.player.first_name }} {{ s.player.last_name }}</span>
-                            </td>
-                            <td class="player-team">{{ s.team.name|truncatechars:18 }}</td>
-                            {% if not selected_competition %}<td><span class="comp-tag">{{ s.competition.name|truncatechars:15 }}</span></td>{% endif %}
-                            <td class="s-c9e31e4">{{ s.yellow_cards }}</td>
-                            <td class="s-8a3f6f6">{{ s.red_cards }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                {% else %}
-                <div class="lb-empty"><i class="bi bi-card-heading"></i><br>No cards issued yet</div>
-                {% endif %}
-            </div>
-
-            <!-- CLEAN SHEETS -->
-            <div class="leaderboard">
-                <div class="lb-head teal"><i class="bi bi-shield-check"></i> Clean Sheet Leaders</div>
-                {% if clean_sheets %}
-                <table class="lb-table">
-                    <thead>
-                        <tr>
-                            <th>Goalkeeper</th>
-                            <th>Team</th>
-                            {% if not selected_competition %}<th>Comp</th>{% endif %}
-                            <th>Apps</th>
-                            <th>CS</th>
-                            <th>GC</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for s in clean_sheets %}
-                        <tr>
-                            <td>
-                                <span class="rank-badge {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% else %}rank-other{% endif %}">{{ forloop.counter }}</span>
-                                <span class="player-name">{{ s.player.first_name }} {{ s.player.last_name }}</span>
-                            </td>
-                            <td class="player-team">{{ s.team.name|truncatechars:18 }}</td>
-                            {% if not selected_competition %}<td><span class="comp-tag">{{ s.competition.name|truncatechars:15 }}</span></td>{% endif %}
-                            <td>{{ s.matches_played }}</td>
-                            <td class="stat-highlight s-b07cf6d">{{ s.clean_sheets }}</td>
-                            <td>{{ s.goals_conceded }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                {% else %}
-                <div class="lb-empty"><i class="bi bi-shield-check"></i><br>No clean sheets recorded yet</div>
-                {% endif %}
-            </div>
+        <!-- Summary -->
+        <div class="st-sum">
+            <div class="st-sum__tile reveal"><span class="st-sum__icon st-sum__icon--green"><i class="bi bi-bullseye"></i></span><div><strong>{{ total_goals }}</strong><span>Goals</span></div></div>
+            <div class="st-sum__tile reveal" style="--delay:80ms;"><span class="st-sum__icon st-sum__icon--blue"><i class="bi bi-flag-fill"></i></span><div><strong>{{ total_matches }}</strong><span>Matches played</span></div></div>
+            <div class="st-sum__tile reveal" style="--delay:160ms;"><span class="st-sum__icon st-sum__icon--amber"><i class="bi bi-square-fill"></i></span><div><strong>{{ total_yellows }}</strong><span>Yellow cards</span></div></div>
+            <div class="st-sum__tile reveal" style="--delay:240ms;"><span class="st-sum__icon st-sum__icon--red"><i class="bi bi-square-fill"></i></span><div><strong>{{ total_reds }}</strong><span>Red cards</span></div></div>
         </div>
 
-        <div class="s-7b83258">
-            <i class="bi bi-info-circle"></i> Statistics are automatically updated when match reports are approved by the Organising Secretary.
+        <!-- Leaderboards -->
+        <div class="st-boards">
+            {% include "public/partials/stat_board.html" with rows=top_scorers kind="goals" title="Top scorers" icon="bi-bullseye" tone="green" empty="No goals recorded yet" %}
+            {% include "public/partials/stat_board.html" with rows=top_assisters kind="assists" title="Assist leaders" icon="bi-hand-thumbs-up" tone="blue" empty="No assists recorded yet" %}
+            {% include "public/partials/stat_board.html" with rows=clean_sheets kind="clean" title="Clean sheets" icon="bi-shield-check" tone="teal" empty="No clean sheets recorded yet" %}
+            {% include "public/partials/stat_board.html" with rows=disciplinary kind="cards" title="Discipline" icon="bi-card-heading" tone="amber" empty="No cards issued yet" %}
         </div>
+
+        <p class="rs-note reveal"><i class="bi bi-info-circle"></i> Statistics update automatically when the Organising Secretary approves each match report.</p>
     </div>
 </section>
 
@@ -244,26 +92,13 @@
 
 {% block extra_js %}
 <script>
-(function() {
-    var canvas = document.getElementById('pageCanvas');
-    if(canvas && canvas.getContext){
-        var ctx = canvas.getContext('2d'), w, h, particles = [];
-        function resize(){ w = canvas.width = canvas.parentElement.offsetWidth; h = canvas.height = canvas.parentElement.offsetHeight; }
-        resize(); window.addEventListener('resize', resize);
-        for(var i=0;i<35;i++){
-            particles.push({x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.5+.4, dx:(Math.random()-.5)*.25, dy:(Math.random()-.5)*.25, o:Math.random()*.3+.06});
-        }
-        (function draw(){
-            ctx.clearRect(0,0,w,h);
-            for(var i=0;i<particles.length;i++){
-                var d=particles[i]; d.x+=d.dx; d.y+=d.dy;
-                if(d.x<0||d.x>w) d.dx*=-1; if(d.y<0||d.y>h) d.dy*=-1;
-                ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
-                ctx.fillStyle='rgba(76,175,80,'+d.o+')'; ctx.fill();
-            }
-            requestAnimationFrame(draw);
-        })();
-    }
+(function(){
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in-view'); }); return; }
+    var obs = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function(el){ obs.observe(el); });
 })();
 </script>
 {% endblock %}

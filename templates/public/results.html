@@ -10,16 +10,16 @@
 {% block content %}
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     PAGE HERO DARK CINEMATIC
+     PAGE HERO
      ══════════════════════════════════════════════════════════════════════════ -->
 <section class="page-hero">
     <div class="page-hero__bg">
         <div class="page-hero__gradient"></div>
     </div>
     <div class="container page-hero__inner">
-        <span class="page-hero__badge reveal"><i class="bi bi-broadcast"></i> Live Scores</span>
-        <h1 class="page-hero__title reveal">Results & <span class="text-gold">Statistics</span></h1>
-        <p class="page-hero__sub reveal">Live scores, standings, and player leaderboards from KYISA competitions</p>
+        <span class="page-hero__badge reveal"><i class="bi bi-broadcast"></i> Live scores</span>
+        <h1 class="page-hero__title reveal">Results and <span class="text-gold">fixtures</span></h1>
+        <p class="page-hero__sub reveal">Scores, upcoming matches and standings from every KYISA competition.</p>
         <div class="page-hero__breadcrumb reveal">
             <a href="{% url 'home' %}">Home</a>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
@@ -30,71 +30,41 @@
 </section>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     NAVIGATION TABS
+     SWITCHER AND SPORT FILTER
      ══════════════════════════════════════════════════════════════════════════ -->
-<section class="sec s-a32fcc7">
+<section class="rs-bar">
     <div class="container">
-        <div class="results-tabs">
-            <a href="{% url 'public_results' %}{% if sport_filter %}?sport={{ sport_filter }}{% endif %}" class="results-tab results-tab--active">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/><circle cx="12" cy="12" r="10"/></svg>
-                Results
-            </a>
-            <a href="{% url 'public_statistics' %}" class="results-tab">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-                Statistics
-            </a>
+        <nav class="rs-switch" aria-label="Results sections">
+            <a href="{% url 'public_results' %}" class="is-active" aria-current="page"><i class="bi bi-trophy"></i> Results</a>
+            <a href="{% url 'public_statistics' %}"><i class="bi bi-bar-chart-line"></i> Statistics</a>
+        </nav>
+        <div class="rs-chips" aria-label="Filter by sport">
+            <a href="{% url 'public_results' %}" class="{% if not sport_filter %}is-active{% endif %}"{% if not sport_filter %} aria-current="true"{% endif %}>All sports</a>
+            {% for key, label in sport_choices %}
+            <a href="{% url 'public_results' %}?sport={{ key }}" class="{% if sport_filter == key %}is-active{% endif %}"{% if sport_filter == key %} aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
         </div>
-        {% if sport_filter %}
-        <div class="sport-filter-bar">
-            <span class="sport-filter-bar__label">Filtered by:</span>
-            <span class="sport-filter-bar__value">{{ sport_display }}</span>
-            <a href="{% url 'public_results' %}" class="sport-filter-bar__clear" title="Clear filter">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                Show All
-            </a>
-        </div>
-        {% endif %}
     </div>
 </section>
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     ACTIVE COMPETITIONS HUB
+     LIVE COMPETITIONS
      ══════════════════════════════════════════════════════════════════════════ -->
 {% if active_competitions %}
-<section class="sec s-be7ab91">
+<section class="kh-sec">
     <div class="container">
-        <div class="sec-head">
-            <span class="badge badge--green">Live</span>
-            <h2 class="sec-title">Active Competitions</h2>
-            <p class="sec-sub">View standings, fixtures, and stats for ongoing competitions</p>
-            <div class="sec-line"></div>
+        <div class="kh-head reveal">
+            <span class="kh-tag kh-tag--red"><i class="bi bi-broadcast"></i> Live now</span>
+            <h2 class="kh-title">Competitions in progress</h2>
+            <p class="kh-sub">Standings, fixtures and player statistics for tournaments under way.</p>
         </div>
-        <div class="comp-hub-grid">
+        <div class="rs-comps">
             {% for comp in active_competitions %}
-            <a href="{% url 'public_competition_standings' pk=comp.pk %}" class="comp-hub-card reveal" style="--delay:{{ forloop.counter0 }}0ms">
-                <div class="comp-hub-card__accent"></div>
-                <h4 class="comp-hub-card__title">{{ comp.name }}</h4>
-                <div class="comp-hub-card__meta">
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
-                        {{ comp.get_sport_type_display }}
-                    </span>
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
-                        {{ comp.start_date|date:"d M Y" }}
-                    </span>
-                    <span class="comp-hub-card__status">{{ comp.get_status_display }}</span>
-                </div>
-                <div class="comp-hub-card__actions">
-                    <span class="comp-hub-btn">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 3v18"/></svg>
-                        Standings
-                    </span>
-                    <span class="comp-hub-btn comp-hub-btn--blue">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-                        Stats
-                    </span>
-                </div>
+            <a href="{% url 'public_competition_standings' pk=comp.pk %}" class="rs-comp is-live reveal" style="--delay:{{ forloop.counter0 }}0ms;">
+                <span class="rs-comp__sport">{{ comp.get_sport_type_display }}</span>
+                <strong class="rs-comp__name">{{ comp.name }}</strong>
+                <span class="rs-comp__meta"><span class="rs-dot"></span> {% if comp.status == 'group_stage' %}Group stage{% elif comp.status == 'knockout' %}Knockout stage{% else %}Live{% endif %} · Started {{ comp.start_date|date:"j M Y" }}</span>
+                <span class="rs-comp__cta">Standings and stats <i class="bi bi-arrow-right"></i></span>
             </a>
             {% endfor %}
         </div>
@@ -103,53 +73,44 @@
 {% endif %}
 
 <!-- ══════════════════════════════════════════════════════════════════════════
-     COMPLETED MATCHES
+     LATEST RESULTS
      ══════════════════════════════════════════════════════════════════════════ -->
-<section class="sec sec--dark">
+<section class="kh-sec{% if active_competitions %} kh-alt{% endif %}">
     <div class="container">
-        {% if completed_fixtures %}
-        <div class="sec-head">
-            <span class="badge">Full Time</span>
-            <h2 class="sec-title">Completed Matches</h2>
-            <div class="sec-line"></div>
+        <div class="kh-head reveal">
+            <span class="kh-tag kh-tag--green"><i class="bi bi-flag"></i> Full time</span>
+            <h2 class="kh-title">Latest results</h2>
+            {% if sport_filter %}<p class="kh-sub">Showing {{ sport_display }}. <a href="{% url 'public_results' %}">Show all sports</a></p>{% endif %}
         </div>
-        <div class="card-grid card-grid--3">
-            {% for fixture in completed_fixtures %}
-            <div class="match-card reveal" style="--delay:{{ forloop.counter0 }}0ms">
-                <div class="match-card__comp">{{ fixture.competition.name|truncatechars:30 }}</div>
-                <div class="match-card__body">
-                    <div class="match-card__team">
-                        <div class="team-badge">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <span>{{ fixture.home_team.name }}</span>
-                    </div>
-                    <div class="match-card__vs">
-                        <strong>{{ fixture.home_score|default:"0" }} - {{ fixture.away_score|default:"0" }}</strong>
-                        <small>{{ fixture.match_date|date:"d M" }}</small>
-                    </div>
-                    <div class="match-card__team">
-                        <div class="team-badge">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <span>{{ fixture.away_team.name }}</span>
-                    </div>
+        {% if completed_fixtures %}
+        <div class="rs-grid">
+            {% for fx in completed_fixtures %}
+            <article class="rs-match reveal">
+                <div class="rs-match__top">
+                    <span class="rs-match__comp">{{ fx.competition.name }}</span>
+                    <span class="rs-match__ft">FT{% if fx.home_penalties is not None and fx.away_penalties is not None %} · Pens{% elif fx.home_score_et is not None and fx.away_score_et is not None %} · AET{% endif %}</span>
                 </div>
-                <div class="match-card__foot">
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        {{ fixture.venue.name|default:"—" }}
-                    </span>
-                    <span class="match-card__ft">FT</span>
+                <div class="rs-match__row{% if fx.winner and fx.winner == fx.home_team %} is-win{% endif %}">
+                    <span class="rs-match__team">{{ fx.home_team.name|default:"TBD" }}</span>
+                    <span class="rs-match__score">{{ fx.home_score|default:"0" }}{% if fx.home_penalties is not None and fx.away_penalties is not None %}<small>({{ fx.home_penalties }})</small>{% endif %}</span>
                 </div>
-            </div>
+                <div class="rs-match__row{% if fx.winner and fx.winner == fx.away_team %} is-win{% endif %}">
+                    <span class="rs-match__team">{{ fx.away_team.name|default:"TBD" }}</span>
+                    <span class="rs-match__score">{{ fx.away_score|default:"0" }}{% if fx.home_penalties is not None and fx.away_penalties is not None %}<small>({{ fx.away_penalties }})</small>{% endif %}</span>
+                </div>
+                <div class="rs-match__foot">
+                    <span><i class="bi bi-calendar-event"></i> {{ fx.match_date|date:"j M Y" }}</span>
+                    {% if fx.venue %}<span><i class="bi bi-geo-alt"></i> {{ fx.venue.name }}</span>{% endif %}
+                </div>
+            </article>
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(27,94,32,.2)" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
-            <h3>No Results Available</h3>
-            <p>Match results will appear here once competitions are underway.</p>
+        <div class="cp-empty reveal">
+            <i class="bi bi-clipboard-data"></i>
+            <h3>No results yet</h3>
+            <p>Scores appear here as soon as matches finish{% if sport_filter %} for {{ sport_display }}{% endif %}.</p>
+            {% if sport_filter %}<a href="{% url 'public_results' %}" class="kn-all-btn">Show all sports</a>{% endif %}
         </div>
         {% endif %}
     </div>
@@ -158,56 +119,38 @@
 <!-- ══════════════════════════════════════════════════════════════════════════
      UPCOMING FIXTURES
      ══════════════════════════════════════════════════════════════════════════ -->
-<section class="sec">
+<section class="kh-sec{% if not active_competitions %} kh-alt{% endif %}">
     <div class="container">
-        <div class="sec-head">
-            <span class="badge badge--gold">Scheduled</span>
-            <h2 class="sec-title">Upcoming Fixtures</h2>
-            <p class="sec-sub">Matches yet to be played</p>
-            <div class="sec-line"></div>
+        <div class="kh-head reveal">
+            <span class="kh-tag kh-tag--gold"><i class="bi bi-calendar-week"></i> Scheduled</span>
+            <h2 class="kh-title">Upcoming fixtures</h2>
+            <p class="kh-sub">The next matches on the calendar.</p>
         </div>
-
         {% if upcoming_fixtures %}
-        <div class="card-grid card-grid--3">
-            {% for fixture in upcoming_fixtures %}
-            <div class="match-card reveal" style="--delay:{{ forloop.counter0 }}0ms">
-                <div class="match-card__comp">{{ fixture.competition.name|truncatechars:30 }}</div>
-                <div class="match-card__body">
-                    <div class="match-card__team">
-                        <div class="team-badge">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <span>{{ fixture.home_team.name|default:"TBD" }}</span>
-                    </div>
-                    <div class="match-card__vs">
-                        <strong>VS</strong>
-                        <small>{{ fixture.match_date|date:"d M" }}{% if fixture.kickoff_time %} · {{ fixture.kickoff_time|time:"H:i" }}{% endif %}</small>
-                    </div>
-                    <div class="match-card__team">
-                        <div class="team-badge">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        </div>
-                        <span>{{ fixture.away_team.name|default:"TBD" }}</span>
-                    </div>
+        <div class="rs-grid">
+            {% for fx in upcoming_fixtures %}
+            <article class="rs-fix reveal">
+                <div class="rs-fix__date">
+                    <span>{{ fx.match_date|date:"M" }}</span>
+                    <strong>{{ fx.match_date|date:"j" }}</strong>
+                    <small>{{ fx.match_date|date:"D" }}</small>
                 </div>
-                <div class="match-card__foot">
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        {{ fixture.venue.name|default:"TBD" }}
-                    </span>
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        {{ fixture.kickoff_time|time:"H:i"|default:"TBD" }}
+                <div class="rs-fix__body">
+                    <span class="rs-match__comp">{{ fx.competition.name }}</span>
+                    <strong class="rs-fix__teams">{{ fx.home_team.name|default:"TBD" }} <em>vs</em> {{ fx.away_team.name|default:"TBD" }}</strong>
+                    <span class="rs-fix__meta">
+                        <span><i class="bi bi-clock"></i> {% if fx.kickoff_time %}{{ fx.kickoff_time|time:"H:i" }}{% else %}Time TBC{% endif %}</span>
+                        <span><i class="bi bi-geo-alt"></i> {{ fx.venue.name|default:"Venue TBC" }}</span>
                     </span>
                 </div>
-            </div>
+            </article>
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(249,168,37,.25)" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <h3>No Upcoming Fixtures</h3>
-            <p>Check back soon for scheduled matches.</p>
+        <div class="cp-empty reveal">
+            <i class="bi bi-calendar2-week"></i>
+            <h3>No fixtures scheduled</h3>
+            <p>Fixtures are published once teams are confirmed. Check back soon.</p>
         </div>
         {% endif %}
     </div>
@@ -217,34 +160,20 @@
      PAST COMPETITIONS
      ══════════════════════════════════════════════════════════════════════════ -->
 {% if completed_competitions %}
-<section class="sec sec--dark">
+<section class="kh-sec{% if active_competitions %} kh-alt{% endif %}">
     <div class="container">
-        <div class="sec-head">
-            <span class="badge badge--muted">Archive</span>
-            <h2 class="sec-title">Past Competitions</h2>
-            <p class="sec-sub">View final standings and statistics from completed tournaments</p>
-            <div class="sec-line"></div>
+        <div class="kh-head reveal">
+            <span class="kh-tag kh-tag--green"><i class="bi bi-archive"></i> Archive</span>
+            <h2 class="kh-title">Past competitions</h2>
+            <p class="kh-sub">Final standings and statistics from completed tournaments.</p>
         </div>
-        <div class="comp-hub-grid">
+        <div class="rs-comps">
             {% for comp in completed_competitions %}
-            <a href="{% url 'public_competition_standings' pk=comp.pk %}" class="comp-hub-card comp-hub-card--muted reveal" style="--delay:{{ forloop.counter0 }}0ms">
-                <div class="comp-hub-card__accent comp-hub-card__accent--muted"></div>
-                <h4 class="comp-hub-card__title">{{ comp.name }}</h4>
-                <div class="comp-hub-card__meta">
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
-                        {{ comp.get_sport_type_display }}
-                    </span>
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
-                        {{ comp.end_date|date:"d M Y" }}
-                    </span>
-                    <span class="comp-hub-card__status comp-hub-card__status--muted">Completed</span>
-                </div>
-                <div class="comp-hub-card__actions">
-                    <span class="comp-hub-btn">Final Standings</span>
-                    <span class="comp-hub-btn comp-hub-btn--blue">Stats</span>
-                </div>
+            <a href="{% url 'public_competition_standings' pk=comp.pk %}" class="rs-comp reveal">
+                <span class="rs-comp__sport">{{ comp.get_sport_type_display }}</span>
+                <strong class="rs-comp__name">{{ comp.name }}</strong>
+                <span class="rs-comp__meta"><i class="bi bi-check-circle-fill"></i> Completed {{ comp.end_date|date:"j M Y" }}</span>
+                <span class="rs-comp__cta">Final standings <i class="bi bi-arrow-right"></i></span>
             </a>
             {% endfor %}
         </div>
@@ -257,35 +186,15 @@
 {% block extra_js %}
 <script>
 (function(){
-    /* Scroll reveals */
-    var revealEls = document.querySelectorAll('.reveal');
-    var revealObs = new IntersectionObserver(function(entries){
-        entries.forEach(function(e){
-            if(e.isIntersecting){ e.target.classList.add('in-view'); revealObs.unobserve(e.target); }
-        });
-    }, {threshold: 0.1, rootMargin: '0px 0px -40px 0px'});
-    revealEls.forEach(function(el){ revealObs.observe(el); });
-
-    /* Canvas particles */
-    var canvas = document.getElementById('pageCanvas');
-    if(canvas && canvas.getContext){
-        var ctx = canvas.getContext('2d'), w, h, particles = [];
-        function resize(){ w = canvas.width = canvas.parentElement.offsetWidth; h = canvas.height = canvas.parentElement.offsetHeight; }
-        resize(); window.addEventListener('resize', resize);
-        for(var i=0;i<35;i++){
-            particles.push({x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.5+.4, dx:(Math.random()-.5)*.25, dy:(Math.random()-.5)*.25, o:Math.random()*.3+.06});
-        }
-        (function draw(){
-            ctx.clearRect(0,0,w,h);
-            for(var i=0;i<particles.length;i++){
-                var d=particles[i]; d.x+=d.dx; d.y+=d.dy;
-                if(d.x<0||d.x>w) d.dx*=-1; if(d.y<0||d.y>h) d.dy*=-1;
-                ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
-                ctx.fillStyle='rgba(76,175,80,'+d.o+')'; ctx.fill();
-            }
-            requestAnimationFrame(draw);
-        })();
-    }
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in-view'); }); return; }
+    var obs = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function(el){ obs.observe(el); });
+    /* Keep the active sport chip in view on phones */
+    var chip = document.querySelector('.rs-chips .is-active'), row = chip && chip.parentElement;
+    if (row && row.scrollWidth > row.clientWidth) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
 })();
 </script>
 {% endblock %}

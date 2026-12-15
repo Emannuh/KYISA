@@ -1,0 +1,25 @@
+{% load static %}
+<article class="ld-card{% if leader.vacant_name %} is-pending{% endif %} reveal" style="--delay:{{ forloop.counter0 }}0ms;">
+    <div class="ld-card__photo">
+        {% if leader.image %}
+        <img src="{% static leader.image %}" alt="{{ leader.name }}, {{ leader.title }}" loading="lazy">
+        {% else %}
+        <div class="ld-card__placeholder" aria-hidden="true">
+            <img src="{% static 'img/kyisa_logo_official.jpg' %}" alt="" loading="lazy">
+        </div>
+        {% endif %}
+    </div>
+    <div class="ld-card__body">
+        <span class="ld-card__role">{{ leader.title }}</span>
+        {% if leader.vacant_name %}
+        <h3 class="ld-card__name is-pending">Name to be announced</h3>
+        {% else %}
+        <h3 class="ld-card__name">{{ leader.name }}</h3>
+        {% endif %}
+        {% if leader.message and not leader.spotlight %}
+        <p class="ld-card__msg">{{ leader.message }}</p>
+        {% elif leader.spotlight %}
+        <a href="#message" class="ld-card__link">Read the message <i class="bi bi-arrow-up"></i></a>
+        {% endif %}
+    </div>
+</article>

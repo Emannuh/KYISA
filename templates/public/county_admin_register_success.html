@@ -1,12 +1,12 @@
 {% extends 'public/base.html' %}
-{% block title %}County Registration Submitted KYISA 11th Edition{% endblock %}
+{% block title %}County Registration Submitted: KYISA {{ edition.name }}{% endblock %}
 {% block content %}
 <section class="s-862b5b0">
 <div class="container s-6bf7030">
     <div class="s-4376488">
         <div class="s-a3427fe">&#10004;&#65039;</div>
         <h1 class="s-992511b">County Registration Submitted!</h1>
-        <p class="s-b0a583c">KYISA 11th Edition 11 Apr – 17 Apr 2026</p>
+        <p class="s-b0a583c">KYISA {{ edition.name }} &middot; {{ edition.host }} &middot; {{ edition.dates }}</p>
         <p class="s-e793c0f">Your county registration is now <strong>pending payment</strong>.</p>
 
         <div class="s-04feb33">

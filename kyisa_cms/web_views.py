@@ -391,7 +391,12 @@ TWELFTH_EDITION = {
     "announced": "2026-12-01T00:00:00+03:00",
     "start": "2027-04-16T00:00:00+03:00",
     "end": "2027-04-25T23:59:59+03:00",
+    # Display text, used by the registration pages and the competitions page
+    "name": "12th Edition",
+    "host": "Mpeketoni, Lamu County",
+    "dates": "16th to 25th April 2027",
 }
+CURRENT_EDITION = TWELFTH_EDITION
 
 
 def road_to_lamu_view(request):
@@ -583,7 +588,8 @@ def leadership_view(request):
         {
             'name': 'Ambrose Kisoi',
             'title': 'Secretary General',
-            'image': 'img/leadership/ambrose_kisoi.png',
+            'image': 'img/leadership/ambrose_kisoi_portrait.png',
+            'spotlight': True,
             'message': (
                 'Welcome to the Kenya Youth Intercounty Sports Association. '
                 'As Secretary General, it is my privilege to lead an organisation '
@@ -641,101 +647,93 @@ def leadership_view(request):
             'name': 'CEC Sports Nominee 1',
             'title': 'CEC Members Caucus Nominee',
             'image': None,
+            'group': 'nominee',
             'message': '',
         },
         {
             'name': 'CEC Sports Nominee 2',
             'title': 'CEC Members Caucus Nominee',
             'image': None,
+            'group': 'nominee',
             'message': '',
         },
         {
             'name': 'Chief Officers Nominee 1',
             'title': 'Chief Officers Caucus Nominee',
             'image': None,
+            'group': 'nominee',
             'message': '',
         },
         {
             'name': 'Chief Officers Nominee 2',
             'title': 'Chief Officers Caucus Nominee',
             'image': None,
+            'group': 'nominee',
             'message': '',
         },
     ]
+    # A seat whose holder is not yet published repeats its title as the name.
+    for leader in leaders:
+        leader['vacant_name'] = leader['name'] == leader['title'] or 'Nominee' in leader['name']
     return render(request, 'public/leadership.html', {
         'active_page': 'leadership',
-        'leaders': leaders,
+        'spotlight': next((l for l in leaders if l.get('spotlight')), None),
+        'officials': [l for l in leaders if l.get('group') != 'nominee'],
+        'nominees': [l for l in leaders if l.get('group') == 'nominee'],
     })
 
 
 def public_competitions_view(request):
-    """Public competitions listing — grouped by sport, with exhibition marker."""
-    all_comps = Competition.objects.all()
-    active    = all_comps.filter(status__in=['active', 'group_stage', 'knockout'])
-    upcoming  = all_comps.filter(status__in=['upcoming', 'registration'])
-    completed = all_comps.filter(status='completed')
+    """Public competitions page: discipline cards and one filterable list of competitions."""
+    from django.db.models import Count
 
-    # Flat catalogue — used for per-sport competition sections
-    SPORT_CATALOGUE = [
-        {'key': SportType.FOOTBALL_MEN,       'label': 'Football (Men)',          'icon': '\u26BD', 'exhibition': False},
-        {'key': SportType.FOOTBALL_WOMEN,     'label': 'Football (Women)',        'icon': '\u26BD', 'exhibition': False},
-        {'key': SportType.VOLLEYBALL_MEN,     'label': 'Volleyball (Men)',        'icon': '\U0001F3D0', 'exhibition': False},
-        {'key': SportType.VOLLEYBALL_WOMEN,   'label': 'Volleyball (Women)',      'icon': '\U0001F3D0', 'exhibition': False},
-        {'key': SportType.BASKETBALL_MEN,     'label': 'Basketball 5\u00D75 (Men)',   'icon': '\U0001F3C0', 'exhibition': False},
-        {'key': SportType.BASKETBALL_WOMEN,   'label': 'Basketball 5\u00D75 (Women)', 'icon': '\U0001F3C0', 'exhibition': False},
-        {'key': SportType.BASKETBALL_3X3_MEN,   'label': 'Basketball 3\u00D73 (Men)',   'icon': '\U0001F3C0', 'exhibition': False},
-        {'key': SportType.BASKETBALL_3X3_WOMEN, 'label': 'Basketball 3\u00D73 (Women)', 'icon': '\U0001F3C0', 'exhibition': False},
-        {'key': SportType.HANDBALL_MEN,       'label': 'Handball (Men)',          'icon': '\U0001F93E', 'exhibition': False},
-        {'key': SportType.HANDBALL_WOMEN,     'label': 'Handball (Women)',        'icon': '\U0001F93E', 'exhibition': False},
-    ]
-
-    # Grouped disciplines — for the top tile grid with dropdowns
+    # Discipline cards. "accent" colours the card; variants link to filtered results.
     DISCIPLINES = [
-        {
-            'name': 'Football', 'icon': '\u26BD', 'exhibition': False,
-            'variants': [
-                {'key': SportType.FOOTBALL_MEN,   'label': 'Men'},
-                {'key': SportType.FOOTBALL_WOMEN, 'label': 'Women'},
-            ],
-        },
-        {
-            'name': 'Volleyball', 'icon': '\U0001F3D0', 'exhibition': False,
-            'variants': [
-                {'key': SportType.VOLLEYBALL_MEN,   'label': 'Men'},
-                {'key': SportType.VOLLEYBALL_WOMEN, 'label': 'Women'},
-            ],
-        },
-        {
-            'name': 'Basketball 5\u00D75', 'icon': '\U0001F3C0', 'exhibition': False,
-            'variants': [
-                {'key': SportType.BASKETBALL_MEN,   'label': 'Men'},
-                {'key': SportType.BASKETBALL_WOMEN, 'label': 'Women'},
-            ],
-        },
-        {
-            'name': 'Basketball 3\u00D73', 'icon': '\U0001F3C0', 'exhibition': False,
-            'variants': [
-                {'key': SportType.BASKETBALL_3X3_MEN,   'label': 'Men'},
-                {'key': SportType.BASKETBALL_3X3_WOMEN, 'label': 'Women'},
-            ],
-        },
-        {
-            'name': 'Handball', 'icon': '\U0001F93E', 'exhibition': False,
-            'variants': [
-                {'key': SportType.HANDBALL_MEN,   'label': 'Men'},
-                {'key': SportType.HANDBALL_WOMEN, 'label': 'Women'},
-            ],
-        },
+        {'slug': 'football', 'name': 'Football', 'icon': '⚽', 'accent': '#1B5E20',
+         'keys': [SportType.FOOTBALL_MEN, SportType.FOOTBALL_WOMEN]},
+        {'slug': 'volleyball', 'name': 'Volleyball', 'icon': '🏐', 'accent': '#1565C0',
+         'keys': [SportType.VOLLEYBALL_MEN, SportType.VOLLEYBALL_WOMEN]},
+        {'slug': 'basketball', 'name': 'Basketball 5×5', 'icon': '🏀', 'accent': '#E65100',
+         'keys': [SportType.BASKETBALL_MEN, SportType.BASKETBALL_WOMEN]},
+        {'slug': 'basketball3', 'name': 'Basketball 3×3', 'icon': '🏀', 'accent': '#AD1457',
+         'keys': [SportType.BASKETBALL_3X3_MEN, SportType.BASKETBALL_3X3_WOMEN]},
+        {'slug': 'handball', 'name': 'Handball', 'icon': '🤾', 'accent': '#6D4C41',
+         'keys': [SportType.HANDBALL_MEN, SportType.HANDBALL_WOMEN]},
     ]
+    slug_for = {key: d['slug'] for d in DISCIPLINES for key in d['keys']}
+    STATES = {
+        'active': ['active', 'group_stage', 'knockout'],
+        'upcoming': ['upcoming', 'registration'],
+        'completed': ['completed'],
+    }
+    state_for = {status: state for state, statuses in STATES.items() for status in statuses}
+    order = {'active': 0, 'upcoming': 1, 'completed': 2}
 
+    comps = list(
+        Competition.objects.filter(status__in=list(state_for))
+        .annotate(team_count=Count('teams'))
+        .order_by('-start_date', 'name')
+    )
+    for c in comps:
+        c.state = state_for[c.status]
+        c.discipline = slug_for.get(c.sport_type, 'other')
+        c.fill_pct = min(100, round(c.team_count * 100 / c.max_teams)) if c.max_teams else 0
+    comps.sort(key=lambda c: order[c.state])
+
+    for d in DISCIPLINES:
+        mine = [c for c in comps if c.discipline == d['slug']]
+        d['live'] = sum(1 for c in mine if c.state == 'active')
+        d['open'] = sum(1 for c in mine if c.state == 'upcoming')
+        d['total'] = len(mine)
+        d['variants'] = [{'key': d['keys'][0], 'label': 'Men'}, {'key': d['keys'][1], 'label': 'Women'}]
+
+    counts = {state: sum(1 for c in comps if c.state == state) for state in STATES}
     return render(request, 'public/competitions.html', {
+        'edition': CURRENT_EDITION,
         'active_page': 'competitions',
-        'active_competitions': active,
-        'upcoming_competitions': upcoming,
-        'completed_competitions': completed,
-        'sport_catalogue': SPORT_CATALOGUE,
+        'competitions': comps,
+        'counts': counts,
         'disciplines': DISCIPLINES,
-        'all_competitions': all_comps,
     })
 
 
@@ -6103,7 +6101,7 @@ def county_admin_complete_registration_view(request):
 # ══════════════════════════════════════════════════════════════════════════════
 
 def county_admin_register_view(request):
-    """Public county registration for KYISA 11th Edition."""
+    """Public county registration for the current KYISA edition (CURRENT_EDITION)."""
     # Build list of already-taken counties for the template
     taken_counties = list(
         CountyRegistration.objects.values_list('county', flat=True)
@@ -6166,12 +6164,14 @@ def county_admin_register_view(request):
         'form': form,
         'taken_counties': taken_counties,
         'active_page': 'register',
+        'edition': CURRENT_EDITION,
     })
 
 
 def county_admin_register_success_view(request):
     return render(request, 'public/county_admin_register_success.html', {
         'active_page': 'register',
+        'edition': CURRENT_EDITION,
     })
 
 
