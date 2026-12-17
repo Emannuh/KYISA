@@ -67,7 +67,7 @@ The system serves a multi-role internal portal for ~300 staff users across 47 co
 | Layer | Technology |
 |---|---|
 | **Backend** | Django 6.0.2, Django REST Framework 3.16.1 |
-| **Database** | PostgreSQL 16 (AWS RDS / Railway) |
+| **Database** | PostgreSQL 16 |
 | **Cache / Queue** | Redis, Celery |
 | **Auth** | SimpleJWT, django-sessions |
 | **Email** | django-anymail + Brevo |
@@ -77,8 +77,26 @@ The system serves a multi-role internal portal for ~300 staff users across 47 co
 | **Static Files** | WhiteNoise with Brotli/gzip compression |
 | **API Docs** | drf-spectacular (OpenAPI 3 + Swagger UI) |
 | **Frontend** | Django Templates, Bootstrap 5, Vanilla JS |
-| **Server** | Gunicorn, Nginx |
+| **Server** | Gunicorn behind Caddy |
 | **Deployment** | AWS EC2, Docker, GitHub Actions CI/CD |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U["Staff portal · public site · API"] --> C["Caddy<br/>HTTPS"]
+    subgraph EC2["AWS EC2 · Docker Compose"]
+        C --> W["Django + Gunicorn"]
+        W --> P[("PostgreSQL 16")]
+        W --> R[("Redis")]
+    end
+    W --> X["M-Pesa Daraja · Prembly · Verifisha<br/>Brevo · Cloudinary"]
+    GH["GitHub Actions"] -- "test, then deploy over SSH<br/>health check + auto rollback" --> EC2
+```
+
+Every push to `main` is tested against PostgreSQL and Redis, packaged, shipped to EC2, health-checked and rolled back automatically if it fails. See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for the full system design, infrastructure, CI/CD pipeline, key flows and security controls.
 
 ---
 
@@ -169,11 +187,10 @@ See `.env.example` for the full list.
 
 The project deploys automatically via GitHub Actions on push to `main`.
 
-**Production stack:**
-- AWS EC2 (t2.micro) running Docker + Nginx
-- AWS RDS PostgreSQL (db.t2.micro)
-- Redis on EC2 (Docker)
-- TLS via Let's Encrypt / Certbot (auto-renewing)
+**Production stack** (details in [deploy/README.md](deploy/README.md)):
+- AWS EC2 t4g.micro (af-south-1) running Docker Compose
+- Caddy reverse proxy with automatic Let's Encrypt TLS
+- PostgreSQL 16 and Redis 7 containers on the same instance, daily EBS snapshots
 - Cloudinary for media file storage
 
 **Manual migration (if needed):**
